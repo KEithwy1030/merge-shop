@@ -66,6 +66,16 @@
      不许再分两个类各写一条 animation——后定义的类会把先定义的整个覆盖掉，
      之前 mergePop 就是这么被 .tile.flash 吃掉的（实测 computed 只有 tileFlash，transform 全程 none） */
   .tile.mergePop{animation:mergePop .6s ease-out, tileFlash .5s ease-out}
+  /* 合出块的金圈：静态描边，不跑动画，留到下一手落子再消（见 JS ringOn）。
+     必须写 .tile.art.goldRing：.tile.art 自带 box-shadow:none，同权重后定义会盖掉它 */
+  .tile.art.goldRing{box-shadow:0 0 0 4px #ffd23f,0 0 20px 8px rgba(255,210,63,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
+  /* 整板白闪：盖住棋盘的半透明白层，0.4 秒后开始褪（JS 控透明度，0.8 秒褪完） */
+  #whiteFlash{position:absolute;pointer-events:none;z-index:4;border-radius:16px;background:rgba(255,255,255,.5);opacity:0}
+  /* 大合成庆祝：扩散金环 + 大字分数，各 1 秒 */
+  .bigRing{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border:4px solid #ffd23f;border-radius:50%;pointer-events:none;animation:ringExpand 1s ease-out forwards;box-shadow:0 0 18px 4px rgba(255,210,63,.7)}
+  @keyframes ringExpand{0%{opacity:1;transform:scale(.4)}70%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+  .bigScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#d9930d;font-size:34px;pointer-events:none;animation:bigScoreUp 1s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 16px #ffd23f;white-space:nowrap}
+  @keyframes bigScoreUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}80%{opacity:1;transform:translate(-50%,-26px) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
   .cell.mergeable{outline:3px solid #3fa66a;outline-offset:-1px;animation:mgPulse 1.2s infinite}
   @keyframes mgPulse{0%,100%{outline-color:#3fa66a}50%{outline-color:#ffd23f}}
   @keyframes boxPop{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
@@ -117,6 +127,9 @@
   #nextRow{display:flex;align-items:center;gap:10px;margin-top:6px}
   #nextTile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex:none;position:relative}
   #nextTxt{font-size:14px;color:#8a6a45}
+  #nextTile2{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex:none;position:relative;opacity:.92}
+  #nextTile2 .tnum{left:3px;bottom:1px;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
+  .nextLab{font-size:12px;color:#8a6a45;flex:none}
 </style>
 </head>
 <body>
@@ -163,8 +176,8 @@
       <button class="famBtn on" id="famZ" type="button">蒸</button>
       <button class="famBtn" id="famJ" type="button">煎</button>
     </div>
-    <div id="nextRow"><div id="nextTile">1</div><div id="nextTxt">点一列，方块掉下去；相同连在一起就合成升级。</div></div>
-    <div id="boardWrap"><div id="board"></div><div id="fx"></div></div>
+    <div id="nextRow"><div id="nextTile">1</div><span class="nextLab">再下个</span><div id="nextTile2"></div><div id="nextTxt">点一列，方块掉下去；相同连在一起就合成升级。</div></div>
+    <div id="boardWrap"><div id="board"></div><div id="fx"></div><div id="whiteFlash"></div></div>
     <div id="toast"></div>
     <div class="btnRow">
       <button class="act sec" id="homeBtn" type="button">🗺️ 选关</button>
@@ -351,12 +364,12 @@ function sndFail(){ sfx('fail'); }
 function sndButton(){ sfx('button'); }
 
 /* ============ 对局状态 ============ */
-var grid,score,movesLeft,merges,over,locked,nextVal,family,levelInfo,isDaily,startTime,seededRand;
+var grid,score,movesLeft,merges,over,locked,nextVal,nextVal2,family,levelInfo,isDaily,startTime,seededRand;
 var lastResult=null;
 var orderDone,orderGot,goalHi,goalLo,goalDone,luckyCell,boxesThisGame,firstMergeDone,dropCount;
 var hoverCol=-1;
-var tapCol=-1, tapTimer=null; /* 点按列高亮：按下的整列亮 350ms */
-var hist=[],pendingCols=[],justDroppedId=null,lastMerge=null,mergeFlash=false,shownScore=0,scoreAnim=null;
+var tapCol=-1, tapTimer=null, tapSeq=0; /* 点按列高亮：留到块落定再灭，见 drop/finish */
+var hist=[],pendingCols=[],justDroppedId=null,lastMerge=null,mergeFlash=false,shownScore=0,scoreAnim=null,ringOn=false,lastDropMerged=false;
 function emptyGrid(){ var g=[]; for(var r=0;r<ROWS;r++) g.push([null,null,null,null,null]); return g; }
 function countEmpty(){ var n=0; for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(!grid[r][c]) n++; return n; }
 function lowestEmptyRow(col){ for(var r=ROWS-1;r>=0;r--) if(!grid[r][col]) return r; return -1; }
@@ -365,9 +378,11 @@ function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCod
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 
 /* 出下一块：前几手固定 1，保证 5 秒内第一次合成；之后按分数加权 */
-function pickNext(){
-  if(dropCount===0||dropCount===1) return 1;
-  if(dropCount===2) return 2;
+function pickNext(dc){
+  /* dc 缺省 = 当前 dropCount；传 dc+1 可提前算“再下一块”，不打乱出块顺序 */
+  if(dc===undefined) dc=dropCount;
+  if(dc===0||dc===1) return 1;
+  if(dc===2) return 2;
   var pool=score<50?[1,2]:score<200?[1,2,3]:[1,2,3,4];
   if(countEmpty()<=4) pool=[1,2];
   return pool[Math.floor(rng()*pool.length)];
@@ -468,12 +483,13 @@ function resolveMerges(){
     if(chain>50) break;
   }
   if(chain>0&&!firstMergeDone){ firstMergeDone=true; toast('合上了！继续凑一样的。'); }
+  lastDropMerged=(chain>0);
   var big=false;
   if(fx){
     big=fx.newVal>=4||fx.chain>=2;
     var fr=fx.r, fc=fx.c;
     for(var rr=0;rr<ROWS;rr++) for(var cc=0;cc<COLS;cc++){ var tt=grid[rr][cc]; if(tt&&tt.id===fx.id){ fr=rr; fc=cc; } }
-    lastMerge={r:fr,c:fc}; mergeFlash=true;
+    lastMerge={r:fr,c:fc}; mergeFlash=true; ringOn=true; /* 金圈留到下一手落子再消 */
     setTimeout(function(){ mergeFlash=false; },650); /* 盖住 .6s 弹跳动画，中途重渲染也不提前掐掉 */
   }
   render();
@@ -503,10 +519,33 @@ function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
   /* 棋盘闪一下白光：0.3 秒、柔一点，别把合出的块也洗白看不见 */
   boardEl.classList.remove('flash'); void boardEl.offsetWidth; boardEl.classList.add('flash');
   setTimeout(function(){ boardEl.classList.remove('flash'); },520);
-  var fs=document.createElement('span'); fs.className='floatScore';
-  fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+(typeof totalGained==='number'?totalGained:fx.gained);
-  fxEl.appendChild(fs);
-  setTimeout(function(){ fs.remove(); },1550);
+  /* 整板白闪：半透明白层盖住棋盘，0.4 秒后开始褪（0.8 秒褪完），800ms 时还在 */
+  var wf=document.getElementById('whiteFlash');
+  if(wf){
+    wf.style.left=boardEl.offsetLeft+'px'; wf.style.top=boardEl.offsetTop+'px';
+    wf.style.width=boardEl.offsetWidth+'px'; wf.style.height=boardEl.offsetHeight+'px';
+    wf.style.transition='none'; wf.style.opacity='1';
+    void wf.offsetWidth;
+    wf.style.transition='opacity .8s ease-out';
+    setTimeout(function(){ wf.style.opacity='0'; },400);
+  }
+  var gainText='+'+(typeof totalGained==='number'?totalGained:fx.gained);
+  if(fx.newVal>=5){
+    /* 大合成单独庆祝：扩散金环 + 大字分数，各 1 秒；不走普通飘字 */
+    var br=document.createElement('span'); br.className='bigRing';
+    br.style.left=cx+'px'; br.style.top=cy+'px';
+    fxEl.appendChild(br);
+    setTimeout(function(){ br.remove(); },1050);
+    var bs=document.createElement('span'); bs.className='bigScore';
+    bs.style.left=cx+'px'; bs.style.top=(cy-30)+'px'; bs.textContent=gainText;
+    fxEl.appendChild(bs);
+    setTimeout(function(){ bs.remove(); },1050);
+  } else {
+    var fs=document.createElement('span'); fs.className='floatScore';
+    fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent=gainText;
+    fxEl.appendChild(fs);
+    setTimeout(function(){ fs.remove(); },1550);
+  }
   if(orderJust){
     var os=document.createElement('span'); os.className='floatScore big';
     os.style.left=cx+'px'; os.style.top=(cy-36)+'px'; os.textContent='+100';
@@ -621,7 +660,7 @@ function startLevel(n,opts){
     levelInfo=levelDef(n);
   }
   grid=emptyGrid(); score=0; merges=0; over=false; locked=false; dropCount=0;
-  hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; shownScore=0; cellKeys=[];
+  hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; ringOn=false; lastDropMerged=false; shownScore=0; cellKeys=[];
   tapCol=-1; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
   document.getElementById('fx').innerHTML=''; /* 上一局的粒子飘字清掉，不带进新局 */
   orderDone=false; orderGot=0; goalHi=0; goalLo=0; goalDone=false; boxesThisGame=0; firstMergeDone=false;
@@ -635,7 +674,7 @@ function startLevel(n,opts){
   var empties=[];
   for(var er=0;er<ROWS;er++) for(var ec=0;ec<COLS;ec++) if(!grid[er][ec]) empties.push({r:er,c:ec});
   luckyCell=empties.length?empties[Math.floor(rng()*empties.length)]:null;
-  nextVal=pickNext();
+  nextVal=pickNext(0); nextVal2=pickNext(1);
   document.getElementById('lvLabel').textContent=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
   var goalImgs='';
   if(levelInfo.goal.kind==='tiles'){ goalImgs='<div class="goalImgs">'+goalImgTag(levelInfo.goal.family,levelInfo.goal.tier)+'</div>'; }
@@ -648,46 +687,56 @@ function startLevel(n,opts){
 function snap(){
   return {grid:grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});}),
     score:score,movesLeft:movesLeft,merges:merges,orderGot:orderGot,orderDone:orderDone,
-    goalHi:goalHi,goalLo:goalLo,goalDone:goalDone,nextVal:nextVal,family:family,
+    goalHi:goalHi,goalLo:goalLo,goalDone:goalDone,nextVal:nextVal,nextVal2:nextVal2,family:family,
     dropCount:dropCount,boxesThisGame:boxesThisGame,firstMergeDone:firstMergeDone,
     luckyCell:luckyCell?{r:luckyCell.r,c:luckyCell.c}:null};
 }
 function restore(s){
   grid=s.grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});});
   score=s.score; movesLeft=s.movesLeft; merges=s.merges; orderGot=s.orderGot; orderDone=s.orderDone;
-  goalHi=s.goalHi; goalLo=s.goalLo; goalDone=s.goalDone; nextVal=s.nextVal; family=s.family;
+  goalHi=s.goalHi; goalLo=s.goalLo; goalDone=s.goalDone; nextVal=s.nextVal; nextVal2=s.nextVal2; family=s.family;
   dropCount=s.dropCount; boxesThisGame=s.boxesThisGame; firstMergeDone=s.firstMergeDone;
   luckyCell=s.luckyCell?{r:s.luckyCell.r,c:s.luckyCell.c}:null;
 }
 function undo(){
   if(over||locked||!hist.length) return;
   pendingCols=[];
+  tapCol=-1; ringOn=false; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
   restore(hist.pop());
   toast('已撤销一步');
   logEvent('undo',{moves_left:movesLeft,score:score});
   render();
 }
+/* 高亮清掉的兜底：满列、队列满了这种没落子的手，350ms 后清；seq 护着，不清掉后一手的 */
+function clearTapSoon(col,ms){
+  var seq=tapSeq;
+  if(tapTimer) clearTimeout(tapTimer);
+  tapTimer=setTimeout(function(){ if(tapSeq===seq&&tapCol===col) tapCol=-1; tapTimer=null; render(); },ms);
+}
 function drop(col){
   if(over) return;
-  /* 点按立刻亮整列，不等落子；满列也亮，点偏了马上看得见 */
-  tapCol=col; if(tapTimer) clearTimeout(tapTimer);
-  tapTimer=setTimeout(function(){ tapCol=-1; tapTimer=null; render(); },350);
+  /* 点按立刻亮整列，不等落子；满列也亮，点偏了马上看得见。
+     高亮留到块落定再灭（finish 里按 tapSeq 清），不只亮 350ms */
+  tapCol=col; tapSeq++;
+  if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
   render();
   var fullMsg='这列满了，换一列。';
   if(locked){
     /* 落子没落定就点了满列：不等结算，直接出红字，不排队——排队会等合并腾出格子再落子，看着像“点了满列却扣了步” */
-    if(lowestEmptyRow(col)<0){ toast(fullMsg); return; }
-    if(pendingCols.length<5) pendingCols.push(col); return; /* 连点排队：先进先出，不丢步 */
+    if(lowestEmptyRow(col)<0){ toast(fullMsg); clearTapSoon(col,350); return; }
+    if(pendingCols.length<5){ pendingCols.push(col); return; } /* 连点排队：先进先出，不丢步 */
+    clearTapSoon(col,350); return; /* 队列满了，这手丢了，高亮也别赖着 */
   }
   ensureAudio();
   var row=lowestEmptyRow(col);
-  if(row<0){ toast(fullMsg); return; } /* 点满列永远出红字，不靠再点一次来消 */
+  if(row<0){ toast(fullMsg); clearTapSoon(col,350); return; } /* 点满列永远出红字，不靠再点一次来消 */
   toast(''); /* 落块成功就清掉“这列满了”，不滞留 */
   locked=true;
   hist.push(snap()); if(hist.length>50) hist.shift();
   var val=nextVal, lucky=(luckyCell&&luckyCell.r===row&&luckyCell.c===col);
   var tile={v:val,f:family,id:Date.now()+Math.random(),lucky:lucky};
   grid[row][col]=tile;
+  ringOn=false; /* 上一手的金圈，落子就消 */
   if(lucky) luckyCell=null;
   movesLeft--; dropCount++;
   justDroppedId=tile.id;
@@ -699,8 +748,13 @@ function drop(col){
     var big=resolveMerges();
     var finish=function(){
       if(!over){
-        nextVal=pickNext(); render();
+        nextVal=nextVal2; nextVal2=pickNext(dropCount+1); render();
         locked=false;
+        /* 高亮留到落定：没合成的等落块动画走完（约 300ms），合成了的等弹跳走完（约 700ms） */
+        var tc=col, seq=tapSeq;
+        var delay=lastDropMerged?500:120;
+        if(tapTimer) clearTimeout(tapTimer);
+        tapTimer=setTimeout(function(){ if(tapSeq===seq&&tapCol===tc) tapCol=-1; tapTimer=null; render(); },delay);
         checkEnd();
         if(pendingCols.length){ drop(pendingCols.shift()); }
       } else { locked=false; }
@@ -754,6 +808,21 @@ function updateScore(){
   /* 兜底：rAF 被节流时 400ms 后直接写死最终值，分数永不卡在旧数 */
   setTimeout(function(){ if(shownScore!==score){ if(scoreAnim) cancelAnimationFrame(scoreAnim); scoreAnim=null; el.textContent=score; shownScore=score; } },400);
 }
+/* 下一块 / 再下一块预览画法一样，共用 */
+function paintNext(el,val){
+  if(!el) return;
+  if(val<=5){
+    el.innerHTML='<span class="tnum">'+val+'</span>';
+    el.style.backgroundImage='url(assets/tiles-'+(family==='z'?'steamed':'fried')+'.png)';
+    el.style.backgroundSize='500% 100%';
+    el.style.backgroundPosition=((val-1)*25)+'% 0';
+    el.style.backgroundRepeat='no-repeat';
+    el.style.backgroundColor='#f3e3c2';
+  } else {
+    el.style.backgroundImage='none';
+    el.innerHTML=TIERS[val-1].e+'<span class="tnum">'+val+'</span>'; el.style.background=TIERS[val-1].c;
+  }
+}
 function render(){
   var st=totalStars(), tier=shopTier(st);
   ['','2'].forEach(function(s){
@@ -792,21 +861,12 @@ function render(){
   }
   var ub=document.getElementById('undoBtn');
   if(ub) ub.style.opacity=(hist.length&&!over)?1:.45;
-  var nt=document.getElementById('nextTile');
-  if(nextVal<=5){
-    nt.innerHTML='<span class="tnum">'+nextVal+'</span>';
-    nt.style.backgroundImage='url(assets/tiles-'+(family==='z'?'steamed':'fried')+'.png)';
-    nt.style.backgroundSize='500% 100%';
-    nt.style.backgroundPosition=((nextVal-1)*25)+'% 0';
-    nt.style.backgroundRepeat='no-repeat';
-    nt.style.backgroundColor='#f3e3c2';
-  } else {
-    nt.style.backgroundImage='none';
-    nt.innerHTML=TIERS[nextVal-1].e+'<span class="tnum">'+nextVal+'</span>'; nt.style.background=TIERS[nextVal-1].c;
-  }
+  paintNext(document.getElementById('nextTile'),nextVal);
+  paintNext(document.getElementById('nextTile2'),nextVal2);
   var cells=boardEl.children;
-  /* 能合的组描边亮一下：规则看得见 */
-  var mg=findAnyMergeGroup(), mgSet={};
+  /* 能合的组描边亮一下：规则看得见。开局那对不框——落第一块之后再框，
+     不然没动手就框着一对能合的块，看着像卡住了 */
+  var mg=dropCount>0?findAnyMergeGroup():null, mgSet={};
   if(mg) mg.forEach(function(p){ mgSet[p[0]+','+p[1]]=true; });
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
     var cell=cells[r*COLS+c], t=grid[r][c];
@@ -817,13 +877,14 @@ function render(){
     }
     cell.className='cell'+(hot?' hot':'')+(ghost?' ghost':'')+(mgSet[r+','+c]?' mergeable':'')+(tapped?' tap':'');
     var idx=r*COLS+c;
-    var key=(t?t.id+'|'+t.v+'|'+t.f:'-')+(t&&t.id===justDroppedId?'/land':'')+(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c?'/pop':'');
+    var key=(t?t.id+'|'+t.v+'|'+t.f:'-')+(t&&t.id===justDroppedId?'/land':'')+(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c?'/pop':'')+(ringOn&&lastMerge&&lastMerge.r===r&&lastMerge.c===c?'/ring':'');
     if(cellKeys[idx]!==key){
       cellKeys[idx]=key;
       if(!t){ cell.innerHTML=''; continue; }
       var extra='';
       if(t.id===justDroppedId) extra+=' land';
       if(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c) extra+=' mergePop';
+      if(ringOn&&lastMerge&&lastMerge.r===r&&lastMerge.c===c) extra+=' goldRing';
       if(t.v<=5){
         cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="tnum">'+t.v+'</span></div>';
       } else {
@@ -1009,7 +1070,7 @@ function shareCard(){
 window.MERGE_SHOP_TEST={
   state:function(){
     var g=[]; for(var r=0;r<ROWS;r++) g.push(grid[r].map(function(t){return t?{v:t.v,f:t.f}:null;}));
-    return {grid:g,score:score,movesLeft:movesLeft,merges:merges,over:over,won:goalDone,nextVal:nextVal,
+    return {grid:g,score:score,movesLeft:movesLeft,merges:merges,over:over,won:goalDone,nextVal:nextVal,nextVal2:nextVal2,
       level:isDaily?0:levelInfo.level,goal:levelInfo?levelInfo.goal:null,goalHi:goalHi,goalLo:goalLo,
       orderFamily:levelInfo?levelInfo.order.family:null,
       stars:totalStars(),bonusSteps:bonusSteps(),
