@@ -138,12 +138,22 @@
   #nextTile .f{top:1px;right:3px;font-size:13px}
   #nextTile2 .f{top:0;right:2px;font-size:11px}
   .nextLab{font-size:12px;color:#8a6a45;flex:none}
+/* 第一阶段：锁定格 / 障碍块 / 装饰 / 商店 */
+.cell.locked{background:#e3cba0;cursor:not-allowed}
+.tile.obsTile{background:#8a6a45;color:#fff;font-size:22px}
+#app.decor1 #streetBanner{filter:sepia(.5) saturate(1.6) brightness(1.05)}
+#app.decor2 #streetBanner{filter:sepia(.3) saturate(1.9) brightness(1.12) hue-rotate(-10deg)}
+#app.decor3 #streetBanner{filter:sepia(.65) saturate(2.1) brightness(1.18) contrast(1.05)}
+.shopRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.shopRow button{flex:none;background:#c2571b;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;padding:9px 14px;cursor:pointer}
+.shopRow button:disabled{opacity:.45}
+#shopMsg{min-height:18px;font-size:13px;color:#c2571b;font-weight:700;text-align:center}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="streetBanner"></div>
-  <header><div style="display:flex;align-items:center;gap:8px"><div id="grandma"></div><h1>合合<span>小铺</span></h1></div><button id="muteBtn" type="button">🔊 声音</button></header>
+  <header><div style="display:flex;align-items:center;gap:8px"><div id="grandma"></div><h1>合合<span>小铺</span></h1><span id="decorSign" style="font-size:12px;color:#c2571b;font-weight:700"></span></div><button id="muteBtn" type="button">🔊 声音</button></header>
 
   <!-- 首页 -->
   <div id="homeView" class="view show">
@@ -158,6 +168,10 @@
       <button class="act" id="dailyBtn" type="button">📅 每日谜题</button>
       <button class="act sec" id="shelfBtn" type="button">🗄️ 收藏架</button>
       <button class="act sec" id="boardBtn" type="button">🏆 周榜</button>
+    </div>
+    <div class="miniRow">
+      <button class="miniBtn" id="shopBtn" type="button">🛒 商店</button>
+      <div class="box" style="flex:1"><div class="l">金币</div><div class="v" id="coinCount">0</div></div>
     </div>
     <button class="act sec" id="resumeBtn" type="button" style="margin-top:10px;display:none;flex:none">▶ 继续玩</button>
     <div id="levelGrid"></div>
@@ -211,6 +225,7 @@
   <p id="resStory" style="display:none"></p>
   <button class="closeBtn" id="resNext" type="button">下一关</button>
   <button class="closeBtn" id="resShare" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a;display:none">📣 分享成绩卡</button>
+  <button class="closeBtn" id="resShop" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">🛒 商店</button>
   <button class="closeBtn" id="resRetry" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">再玩一次</button>
   <button class="closeBtn" id="resHome" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">选关</button>
 </div></div>
@@ -241,6 +256,19 @@
   </div>
   <div class="board-list" id="boardList"></div>
   <button class="closeBtn" data-close="boardPanel" type="button">关掉</button>
+</div></div>
+<div class="panel" id="shopPanel"><div class="card">
+  <h2>🛒 商店</h2>
+  <p>金币：<b id="shopCoins">0</b> · 每局结算按得分 10:1 换金币（100 分 = 10 金币）。</p>
+  <p id="shopPending" style="font-size:13px;color:#8a6a45"></p>
+  <div class="shopRow"><span>+5 步（下一关）</span><button id="buySteps" type="button">50 金币</button></div>
+  <div class="shopRow"><span>+3 次撤销（下一关）</span><button id="buyUndos" type="button">30 金币</button></div>
+  <p style="margin-top:10px"><b>铺子装饰</b>（买了马上换上）</p>
+  <div class="shopRow"><span>🍜 木招牌</span><button id="buyDecor1" type="button">100 金币</button></div>
+  <div class="shopRow"><span>🏮 红灯笼</span><button id="buyDecor2" type="button">200 金币</button></div>
+  <div class="shopRow"><span>👑 金招牌</span><button id="buyDecor3" type="button">300 金币</button></div>
+  <p id="shopMsg"></p>
+  <button class="closeBtn" data-close="shopPanel" type="button">关掉</button>
 </div></div>
 
 <script>
@@ -318,7 +346,7 @@ function goalImgTag(fam,tier){
 /* ============ 存档 + 埋点 ============ */
 function lsGet(k,d){ try{var v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
 function lsSet(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
-var save=lsGet('mergeshop_save',{stars:{},scores:{},collected:{},boxes:0,boxesSinceRare:0,streak:0,lastDate:'',streakBonusUntil:'',dailyDone:{},board:[],nick:'',muted:false});
+var save=lsGet('mergeshop_save',{stars:{},scores:{},collected:{},boxes:0,boxesSinceRare:0,streak:0,lastDate:'',streakBonusUntil:'',dailyDone:{},board:[],nick:'',muted:false,coins:0,decor:0,ownedDecor:[],pendingSteps:0,pendingUndos:0});
 function persist(){ lsSet('mergeshop_save',save); }
 var sessionId='s'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
 var events=lsGet('mergeshop_events',[]);
@@ -374,6 +402,7 @@ function sndButton(){ sfx('button'); }
 
 /* ============ 对局状态 ============ */
 var grid,score,movesLeft,merges,over,locked,nextVal,nextVal2,family,levelInfo,isDaily,startTime,seededRand;
+var undoLeft=3,lockedCells=[],orderDeadline=0,orderTimer=null,orderBonus=100,lastDropTime=0,idleTimer=null;
 var lastResult=null;
 var endSeq=0; /* 过关面板延迟弹出的序号：重开新局或回选关，旧回调就作废 */
 var orderDone,orderGot,goalHi,goalLo,goalDone,luckyCell,boxesThisGame,firstMergeDone,dropCount;
@@ -382,7 +411,10 @@ var tapCol=-1, tapTimer=null, tapSeq=0; /* 点按列高亮：留到块落定再�
 var hist=[],pendingCols=[],justDroppedId=null,lastMerge=null,mergeFlash=false,shownScore=0,scoreAnim=null,ringOn=false,lastDropMerged=false;
 function emptyGrid(){ var g=[]; for(var r=0;r<ROWS;r++) g.push([null,null,null,null,null]); return g; }
 function countEmpty(){ var n=0; for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(!grid[r][c]) n++; return n; }
-function lowestEmptyRow(col){ for(var r=ROWS-1;r>=0;r--) if(!grid[r][col]) return r; return -1; }
+/* 锁定格：空着但带锁，不能落子；锁住的格不算可落子格 */
+function isLocked(r,c){ for(var i=0;i<lockedCells.length;i++) if(lockedCells[i].r===r&&lockedCells[i].c===c) return true; return false; }
+function lowestEmptyRow(col){ for(var r=ROWS-1;r>=0;r--) if(!grid[r][col]&&!isLocked(r,col)) return r; return -1; }
+function canDropAny(){ for(var c=0;c<COLS;c++) if(lowestEmptyRow(c)>=0) return true; return false; }
 function rng(){ return seededRand?seededRand():Math.random(); }
 function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -411,7 +443,9 @@ function findAnyMergeGroup(){
     var g=connectedGroup(r,c); if(g.length>=2) return g; }
   return null;
 }
-function applyGravity(){ for(var c=0;c<COLS;c++){ var st=[]; for(var r=ROWS-1;r>=0;r--) if(grid[r][c]) st.push(grid[r][c]); for(var r=ROWS-1,i=0;r>=0;r--,i++) grid[r][c]=i<st.length?st[i]:null; } }
+/* 重力：锁定格和障碍块是固定屏障，上下两段各自往段底压实，不穿过屏障 */
+function isBarrier(r,c){ if(isLocked(r,c)) return true; var t=grid[r][c]; return !!(t&&t.f==='obs'); }
+function applyGravity(){ for(var c=0;c<COLS;c++){ var segStart=0; for(var r=0;r<=ROWS;r++){ if(r===ROWS||isBarrier(r,c)){ var st=[]; for(var rr=r-1;rr>=segStart;rr--){ var t=grid[rr][c]; if(t) st.push(t); } for(var rr2=r-1,i=0;rr2>=segStart;rr2--,i++) grid[rr2][c]=i<st.length?st[i]:null; segStart=r+1; } } } }
 function toast(msg){ document.getElementById('toast').textContent=msg; }
 
 /* 神秘盒：每 10 次合成一个；普通 70 / 稀有 25 / 传说 5；20 盒内必出一次稀有以上。
@@ -459,9 +493,13 @@ function resolveMerges(){
     if(lucky){ score+=50; toast('🍀 幸运砖 +50 分'); }
     /* 收藏架：合出过的档位记下来 */
     if(!save.collected[newVal]){ save.collected[newVal]=true; persist(); }
-    /* 订单：合出指定配方、够档位就记一笔（规则不动，仍是 +100 分奖励） */
+    /* 订单：合出指定配方、够档位就记一笔。31 关起限时订单：30 秒内交单，
+       奖励翻倍（+200 分 = 金币翻倍）；超时只给普通 +100 分。 */
     if(!orderDone && f===levelInfo.order.family && newVal>=levelInfo.order.minTier){
-      orderGot++; if(orderGot>=levelInfo.order.count){ orderDone=true; orderJust=true; score+=100; toast('✅ 订单完成 +100 分'); }
+      orderGot++; if(orderGot>=levelInfo.order.count){ orderDone=true; orderJust=true;
+        var fast=!isDaily&&levelInfo.level>=31&&(Date.now()-startTime)<=30000;
+        orderBonus=fast?200:100; score+=orderBonus;
+        toast(fast?'⏱️ 限时订单完成！+200 分（金币翻倍）':'✅ 订单完成 +100 分'); }
     }
     /* 目标：both=订单家族合 tierHi、另一家族合 tierLo；tiles=指定配方合 tier 够 count 个 */
     if(!goalDone){
@@ -484,6 +522,17 @@ function resolveMerges(){
     for(var j=0;j<group.length;j++) grid[group[j][0]][group[j][1]]=null;
     var ntile={v:newVal,f:f,id:Date.now()+Math.random(),lucky:false};
     grid[target[0]][target[1]]=ntile;
+    /* 锁定格：在它正上方合一次就解开 */
+    for(var li=lockedCells.length-1;li>=0;li--){ var lk=lockedCells[li];
+      for(var gi=0;gi<group.length;gi++){ if(group[gi][0]===lk.r-1&&group[gi][1]===lk.c){
+        lockedCells.splice(li,1); toast('🔓 锁定格解开了！'); logEvent('unlock',{r:lk.r,c:lk.c}); break; } } }
+    /* 障碍块：旁边合一次记一笔，3 次消除 */
+    for(var r2=0;r2<ROWS;r2++) for(var c2=0;c2<COLS;c2++){ var ob=grid[r2][c2];
+      if(ob&&ob.f==='obs'){ var adj=false;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var nr=r2+d[0],nc=c2+d[1];
+          for(var gj=0;gj<group.length;gj++) if(group[gj][0]===nr&&group[gj][1]===nc) adj=true; });
+        if(adj){ ob.hits=(ob.hits||0)+1;
+          if(ob.hits>=3){ grid[r2][c2]=null; toast('💥 障碍块消除了！'); logEvent('obstacle_clear',{r:r2,c:c2}); } } } }
     if(!fx||gained>fx.gained) fx={r:target[0],c:target[1],id:ntile.id,gained:gained,newVal:newVal,chain:chain};
     logEvent('merge',{value:newVal,family:f,chain:chain,score_after:score});
     sndMerge(newVal,chain);
@@ -565,7 +614,7 @@ function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
 function checkEnd(){
   if(goalDone){ endLevel(); return true; }
   if(movesLeft<=0){ endLevel(); return true; }
-  if(countEmpty()===0){ endLevel(); return true; }
+  if(!canDropAny()){ endLevel(); return true; } /* 棋盘满了或只剩锁住的格：没处落子 = 输 */
   return false;
 }
 /* 星星按剩步算：剩 40% 以上 3 星，剩 20% 以上 2 星，否则 1 星；周末双倍在 endLevel 里算 */
@@ -610,6 +659,16 @@ function endLevel(){
   var prevStars=isDaily?0:(save.stars[levelInfo.level]||0); /* 更新前取值：算本局涨了几颗星 */
   if(won&&isWeekend()) stars*=2; /* 周末双倍星星 */
   if(won) sndWin(); else sndFail();
+  if(orderTimer){ clearInterval(orderTimer); orderTimer=null; }
+  /* 失败要疼：本关已有星星就扣 1 颗（每日谜题不计星，不扣） */
+  var starDeducted=false;
+  if(!won&&!isDaily&&(save.stars[levelInfo.level]||0)>0){
+    save.stars[levelInfo.level]--; starDeducted=true;
+  }
+  /* 金币：每局结算按得分 10:1 换（100 分 = 10 金币），输赢都有 */
+  var coinsEarned=Math.floor(score/10);
+  save.coins=(save.coins||0)+coinsEarned;
+  persist();
   lastResult={level:isDaily?0:levelInfo.level,score:score,stars:stars,won:won,daily:isDaily};
   var title=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
   if(isDaily){
@@ -633,12 +692,15 @@ function endLevel(){
     /* 本关星星已满、再打也是 +0：写清已是最高，不让人以为星星没加上 */
     sl.textContent=(!isDaily&&gained===0)?('本关'+cn+'星 · 已是本关最高，不再加星（'+totalStars()+'/180）'):('本关'+cn+'星 · 总星星 +'+gained+'（'+totalStars()+'/180）');
     sl.style.display='block';
+  } else if(starDeducted){
+    sl.textContent='失败 -1⭐（第 '+levelInfo.level+' 关还剩 '+(save.stars[levelInfo.level]||0)+' 颗）';
+    sl.style.display='block';
   } else sl.style.display='none';
-  /* 订单完成时结算单列一行 */
+  /* 订单完成时结算单列一行（限时翻倍写清 +200） */
   var ol=document.getElementById('resOrderLine');
-  if(orderDone){ ol.textContent='订单 +100'; ol.style.display='block'; }
+  if(orderDone){ ol.textContent='订单 +'+orderBonus+(orderBonus===200?'（限时翻倍）':''); ol.style.display='block'; }
   else ol.style.display='none';
-  document.getElementById('resText').textContent='得分 '+score+' · 用时 '+dur+' 秒。'+fb+(won&&isWeekend()?' 🎉 周末双倍星星！':'');
+  document.getElementById('resText').textContent='得分 '+score+' · 用时 '+dur+' 秒 · 金币 +'+coinsEarned+'（得分 10:1）。'+fb+(won&&isWeekend()?' 🎉 周末双倍星星！':'');
   var rs=document.getElementById('resStory');
   var storyTxt='';
   if(won){
@@ -678,22 +740,52 @@ function startLevel(n,opts){
   grid=emptyGrid(); score=0; merges=0; over=false; locked=false; dropCount=0;
   hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; ringOn=false; lastDropMerged=false; shownScore=0; cellKeys=[];
   tapCol=-1; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
+  if(orderTimer){ clearInterval(orderTimer); orderTimer=null; }
+  if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
   document.getElementById('fx').innerHTML=''; /* 上一局的粒子飘字清掉，不带进新局 */
   var bb=document.getElementById('boxBanner'); if(bb) bb.style.display='none'; /* 上一局的盒子横幅清掉 */
   orderDone=false; orderGot=0; goalHi=0; goalLo=0; goalDone=false; boxesThisGame=0; firstMergeDone=false;
+  orderBonus=100; orderDeadline=0; lockedCells=[];
   family='z';
-  movesLeft=levelInfo.moves+(isDaily?0:extraSteps());
+  /* 撤销每关 3 次（商店买的 +3 下一关生效）；步数：商店买的 +5 下一关生效（每日谜题固定 15 步，不加） */
+  undoLeft=3+(save.pendingUndos||0); save.pendingUndos=0;
+  var pSteps=isDaily?0:(save.pendingSteps||0); if(!isDaily) save.pendingSteps=0;
+  persist();
+  movesLeft=levelInfo.moves+(isDaily?0:extraSteps())+pSteps;
   startTime=Date.now();
-  /* 开局多铺几个方块，别让棋盘空着：底两行 8 块，正交相邻没有一对同号同配方——
-     开局就是干净的 0 分、订单 0/2，第一眼不像别人的残局。第一落：下一块是蒸 1，
-     落第 2 列正好贴上底行蒸 1（[5,1]），立刻合出蒸 2；新 2 号蒸四周没有 2 号蒸，
-     合完不连锁（+20 分、订单 1/2）。 */
-  var starter=[[5,0,1,'j'],[5,1,1,'z'],[5,2,1,'j'],[5,3,2,'j'],[5,4,1,'z'],[4,0,2,'j'],[4,2,2,'z'],[4,3,1,'z']];
+  lastDropTime=startTime;
+  /* 开局铺 12 块（底三行），正交相邻没有一对同号同配方——开局就是干净的 0 分、
+     订单 0/2。第一落：下一块是蒸 1，落第 2 列贴上底行蒸 1（[5,1]），立刻合出蒸 2；
+     新 2 号蒸四周没有 2 号蒸（[4,0]、[4,2] 都是煎 2），合完不连锁（+20 分、订单 1/2）。 */
+  var starter=[[5,0,1,'j'],[5,1,1,'z'],[5,2,1,'j'],[5,3,2,'j'],[5,4,1,'z'],
+    [4,0,2,'j'],[4,2,2,'j'],[4,3,1,'z'],[4,4,2,'j'],
+    [3,0,1,'z'],[3,2,1,'j'],[3,4,1,'z']];
   starter.forEach(function(s){ grid[s[0]][s[1]]={v:s[2],f:s[3],id:'st'+s[0]+s[1],lucky:false}; });
-  /* 幸运砖：本关随机藏一格空位（看不见），合到它 +50 分 */
+  /* 11 关起锁定格：随机 2 格带锁（第 2 行及以上，保证上面有格子能合），锁住的格不能落子，
+     在它正上方合一次解开 */
+  if(!isDaily&&levelInfo.level>=11){
+    var lockPool=[];
+    for(var lr=1;lr<ROWS;lr++) for(var lc=0;lc<COLS;lc++) if(!grid[lr][lc]) lockPool.push({r:lr,c:lc});
+    for(var li=0;li<2&&lockPool.length;li++){ var lp=lockPool.splice(Math.floor(rng()*lockPool.length),1)[0]; lockedCells.push(lp); }
+  }
+  /* 21 关起障碍块：随机 1 格占着，旁边合 3 次消除 */
+  if(!isDaily&&levelInfo.level>=21){
+    var obPool=[];
+    for(var or2=0;or2<ROWS;or2++) for(var oc=0;oc<COLS;oc++) if(!grid[or2][oc]&&!isLocked(or2,oc)) obPool.push({r:or2,c:oc});
+    if(obPool.length){ var op=obPool[Math.floor(rng()*obPool.length)]; grid[op.r][op.c]={v:0,f:'obs',id:'obs'+Date.now(),hits:0,lucky:false}; }
+  }
+  /* 幸运砖：本关随机藏一格空位（看不见），合到它 +50 分（锁住的格不算） */
   var empties=[];
-  for(var er=0;er<ROWS;er++) for(var ec=0;ec<COLS;ec++) if(!grid[er][ec]) empties.push({r:er,c:ec});
+  for(var er=0;er<ROWS;er++) for(var ec=0;ec<COLS;ec++) if(!grid[er][ec]&&!isLocked(er,ec)) empties.push({r:er,c:ec});
   luckyCell=empties.length?empties[Math.floor(rng()*empties.length)]:null;
+  /* 31 关起限时订单：30 秒内交单奖励翻倍；倒计时每 0.5 秒刷一次显示 */
+  if(!isDaily&&levelInfo.level>=31){
+    orderDeadline=Date.now()+30000;
+    orderTimer=setInterval(function(){
+      if(over||orderDone||!document.getElementById('gameView').classList.contains('show')){ clearInterval(orderTimer); orderTimer=null; return; }
+      render();
+    },500);
+  }
   nextVal=pickNext(0); nextVal2=pickNext(1);
   document.getElementById('lvLabel').textContent=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
   var goalImgs='';
@@ -709,27 +801,33 @@ function startLevel(n,opts){
   toast('');
 }
 function snap(){
-  return {grid:grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});}),
+  return {grid:grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky,hits:t.hits||0}:null;});}),
     score:score,movesLeft:movesLeft,merges:merges,orderGot:orderGot,orderDone:orderDone,
     goalHi:goalHi,goalLo:goalLo,goalDone:goalDone,nextVal:nextVal,nextVal2:nextVal2,family:family,
     dropCount:dropCount,boxesThisGame:boxesThisGame,firstMergeDone:firstMergeDone,
-    luckyCell:luckyCell?{r:luckyCell.r,c:luckyCell.c}:null};
+    luckyCell:luckyCell?{r:luckyCell.r,c:luckyCell.c}:null,
+    lockedCells:lockedCells.map(function(l){return {r:l.r,c:l.c};})};
 }
 function restore(s){
-  grid=s.grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});});
+  grid=s.grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky,hits:t.hits||0}:null;});});
   score=s.score; movesLeft=s.movesLeft; merges=s.merges; orderGot=s.orderGot; orderDone=s.orderDone;
   goalHi=s.goalHi; goalLo=s.goalLo; goalDone=s.goalDone; nextVal=s.nextVal; nextVal2=s.nextVal2; family=s.family;
   dropCount=s.dropCount; boxesThisGame=s.boxesThisGame; firstMergeDone=s.firstMergeDone;
   luckyCell=s.luckyCell?{r:s.luckyCell.r,c:s.luckyCell.c}:null;
+  lockedCells=(s.lockedCells||[]).map(function(l){return {r:l.r,c:l.c};});
 }
 function undo(){
-  if(over||locked||!hist.length) return;
+  if(over||locked||!hist.length||undoLeft<=0) return;
+  undoLeft--;
   pendingCols=[];
   tapCol=-1; ringOn=false; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
+  if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
+  lastDropTime=Date.now();
   restore(hist.pop());
-  toast('已撤销一步');
-  logEvent('undo',{moves_left:movesLeft,score:score});
+  toast('已撤销一步（还剩 '+undoLeft+' 次）');
+  logEvent('undo',{moves_left:movesLeft,score:score,undo_left:undoLeft});
   render();
+  armIdle();
 }
 /* 高亮清掉的兜底：满列、队列满了这种没落子的手，350ms 后清；seq 护着，不清掉后一手的 */
 function clearTapSoon(col,ms){
@@ -737,8 +835,15 @@ function clearTapSoon(col,ms){
   if(tapTimer) clearTimeout(tapTimer);
   tapTimer=setTimeout(function(){ if(tapSeq===seq&&tapCol===col) tapCol=-1; tapTimer=null; render(); },ms);
 }
+/* 闲置提示：5 秒没落子，亮一次能合的组；落子/撤销就重置时钟 */
+function armIdle(){
+  if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
+  idleTimer=setTimeout(function(){ idleTimer=null; if(!over) render(); },5000);
+}
 function drop(col){
   if(over) return;
+  if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
+  lastDropTime=Date.now();
   /* 点按立刻亮整列，不等落子；满列也亮，点偏了马上看得见。
      高亮留到下一手落子才换，不只亮 350ms——晚截图也看得见点了哪列 */
   tapCol=col; tapSeq++;
@@ -777,7 +882,7 @@ function drop(col){
         /* 列高亮不清：留到下一手 drop() 换成新列；这里清了，晚截图（1 秒后）
            就看不见点了哪列。满列/队列满了那种没落子的手仍走 clearTapSoon 350ms 清。 */
         checkEnd();
-        if(pendingCols.length){ drop(pendingCols.shift()); }
+        if(!over){ armIdle(); if(pendingCols.length){ drop(pendingCols.shift()); } }
       } else { locked=false; }
     };
     if(big) setTimeout(finish,90); else finish(); /* 大合成定格 90ms */
@@ -846,9 +951,10 @@ function paintNext(el,val){
 }
 function render(){
   var st=totalStars(), tier=shopTier(st);
+  applyDecor();
   ['','2'].forEach(function(s){
     var n=document.getElementById('shopName'+s), c=document.getElementById('starCount'+s), b=document.getElementById('starBar'+s);
-    if(n){ n.textContent=tier.name; c.textContent='⭐ '+st+' / 180'; b.style.width=tier.pct+'%'; }
+    if(n){ n.textContent=tier.name; c.textContent='⭐ '+st+' / 180 · 💰 '+(save.coins||0); b.style.width=tier.pct+'%'; }
   });
   var appEl=document.getElementById('app');
   appEl.classList.toggle('tier1',tier.idx===1);
@@ -860,11 +966,16 @@ function render(){
   updateScore();
   document.getElementById('targetVal').textContent=levelInfo?goalText():'—';
   document.getElementById('movesVal').textContent=movesLeft;
-  /* 订单卡实时更新：每次合并后重写进度 */
+  /* 订单卡实时更新：每次合并后重写进度；31 关起加限时倒计时 */
   var op=document.getElementById('orderProg');
   if(op&&levelInfo){
     var ofName=levelInfo.order.family==='z'?'蒸':'煎';
-    op.textContent=orderDone?('订单：'+levelInfo.order.count+'/'+levelInfo.order.count+' ✅ 已完成 +100 分'):('订单：'+orderGot+'/'+levelInfo.order.count+'（'+ofName+'拉面 '+levelInfo.order.minTier+' 号及以上）');
+    var otxt=orderDone?('订单：'+levelInfo.order.count+'/'+levelInfo.order.count+' ✅ 已完成 +'+orderBonus+' 分'):('订单：'+orderGot+'/'+levelInfo.order.count+'（'+ofName+'拉面 '+levelInfo.order.minTier+' 号及以上）');
+    if(!isDaily&&levelInfo.level>=31&&!orderDone){
+      var left=Math.ceil((orderDeadline-Date.now())/1000);
+      otxt+=left>0?(' · ⏱️ 限时订单：剩 '+left+' 秒（30 秒内完成金币翻倍）'):(' · ⏱️ 限时已过（普通奖励）');
+    }
+    op.textContent=otxt;
   }
   var gp=document.getElementById('goalProg');
   if(gp&&levelInfo){
@@ -881,32 +992,34 @@ function render(){
     }
   }
   var ub=document.getElementById('undoBtn');
-  if(ub) ub.style.opacity=(hist.length&&!over)?1:.45;
+  if(ub){ ub.textContent='↩ 撤销 '+undoLeft; ub.style.opacity=(hist.length&&!over&&undoLeft>0)?1:.45; }
   paintNext(document.getElementById('nextTile'),nextVal);
   paintNext(document.getElementById('nextTile2'),nextVal2);
   var cells=boardEl.children;
-  /* 能合的组描边亮一下：规则看得见。开局那对不框——落第一块之后再框，
+  /* 能合的组描边亮一下：只在闲置 5 秒后亮一次。开局不标，落子后灭掉，
      不然没动手就框着一对能合的块，看着像卡住了 */
-  var mg=dropCount>0?findAnyMergeGroup():null, mgSet={};
+  var mg=(dropCount>0&&!over&&(Date.now()-lastDropTime)>=5000)?findAnyMergeGroup():null, mgSet={};
   if(mg) mg.forEach(function(p){ mgSet[p[0]+','+p[1]]=true; });
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
-    var cell=cells[r*COLS+c], t=grid[r][c];
+    var cell=cells[r*COLS+c], t=grid[r][c], lk=isLocked(r,c);
     var hot=(hoverCol===c&&!over), ghost=false, tapped=(tapCol===c&&!over);
     if(hoverCol>=0&&!over){
       var lr=lowestEmptyRow(hoverCol);
       if(lr===r&&hoverCol===c) ghost=true;
     }
-    cell.className='cell'+(hot?' hot':'')+(ghost?' ghost':'')+(mgSet[r+','+c]?' mergeable':'')+(tapped?' tap':'');
+    cell.className='cell'+(hot?' hot':'')+(ghost?' ghost':'')+(mgSet[r+','+c]?' mergeable':'')+(tapped?' tap':'')+(lk?' locked':'');
     var idx=r*COLS+c;
-    var key=(t?t.id+'|'+t.v+'|'+t.f:'-')+(t&&t.id===justDroppedId?'/land':'')+(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c?'/pop':'')+(ringOn&&lastMerge&&lastMerge.r===r&&lastMerge.c===c?'/ring':'');
+    var key=(t?t.id+'|'+t.v+'|'+t.f+'|'+(t.hits||0):'-')+(lk?'/lock':'')+(t&&t.id===justDroppedId?'/land':'')+(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c?'/pop':'')+(ringOn&&lastMerge&&lastMerge.r===r&&lastMerge.c===c?'/ring':'');
     if(cellKeys[idx]!==key){
       cellKeys[idx]=key;
-      if(!t){ cell.innerHTML=''; continue; }
+      if(!t){ cell.innerHTML=lk?'<div style="font-size:20px;line-height:1">🔒</div>':''; continue; }
       var extra='';
       if(t.id===justDroppedId) extra+=' land';
       if(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c) extra+=' mergePop';
       if(ringOn&&lastMerge&&lastMerge.r===r&&lastMerge.c===c) extra+=' goldRing';
-      if(t.v<=5){
+      if(t.f==='obs'){
+        cell.innerHTML='<div class="tile obsTile">🧱<span class="tnum">'+(3-(t.hits||0))+'</span></div>';
+      } else if(t.v<=5){
         cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="tnum">'+t.v+'</span></div>';
       } else {
         cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tile-'+(t.f==='z'?'steamed':'fried')+'-'+t.v+'.png);background-size:cover"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="tnum">'+t.v+'</span></div>';
@@ -916,8 +1029,10 @@ function render(){
 }
 function renderHome(){
   var st=totalStars(), tier=shopTier(st);
+  applyDecor();
   document.getElementById('shopName').textContent=tier.name;
-  document.getElementById('starCount').textContent='⭐ '+st+' / 180';
+  document.getElementById('starCount').textContent='⭐ '+st+' / 180 · 💰 '+(save.coins||0);
+  var cc=document.getElementById('coinCount'); if(cc) cc.textContent=save.coins||0;
   document.getElementById('starBar').style.width=tier.pct+'%';
   var appEl=document.getElementById('app');
   appEl.classList.toggle('tier1',tier.idx===1);
@@ -971,6 +1086,63 @@ function submitScore(){
   toast('已提交 '+nick+'：'+total+' 分');
 }
 
+/* ============ 商店：金币经济 ============ */
+var DECOR=[
+  {name:'🍜 木招牌',price:100},
+  {name:'🏮 红灯笼',price:200},
+  {name:'👑 金招牌',price:300}];
+function applyDecor(){
+  var appEl=document.getElementById('app');
+  appEl.classList.toggle('decor1',(save.decor||0)===1);
+  appEl.classList.toggle('decor2',(save.decor||0)===2);
+  appEl.classList.toggle('decor3',(save.decor||0)===3);
+  var ds=document.getElementById('decorSign');
+  if(ds) ds.textContent=(save.decor||0)>0?DECOR[save.decor-1].name:'';
+}
+function shopMsg(t){ var m=document.getElementById('shopMsg'); if(m) m.textContent=t; }
+function renderShop(){
+  var coins=save.coins||0;
+  var sc=document.getElementById('shopCoins'); if(sc) sc.textContent=coins;
+  var pd=document.getElementById('shopPending');
+  if(pd){
+    var parts=[];
+    if(save.pendingSteps>0) parts.push('+'+save.pendingSteps+' 步');
+    if(save.pendingUndos>0) parts.push('+'+save.pendingUndos+' 次撤销');
+    pd.textContent=parts.length?('已买（下一关生效）：'+parts.join('、')):'';
+  }
+  var bs=document.getElementById('buySteps'); if(bs) bs.disabled=coins<50;
+  var bu=document.getElementById('buyUndos'); if(bu) bu.disabled=coins<30;
+  [1,2,3].forEach(function(n){
+    var b=document.getElementById('buyDecor'+n); if(!b) return;
+    var owned=(save.ownedDecor||[]).indexOf(n)>=0;
+    if((save.decor||0)===n){ b.textContent='已装备'; b.disabled=true; }
+    else if(owned){ b.textContent='装备'; b.disabled=false; }
+    else { b.textContent=DECOR[n-1].price+' 金币'; b.disabled=coins<DECOR[n-1].price; }
+  });
+}
+function buySteps(){
+  if((save.coins||0)<50){ shopMsg('金币不够，多打几局攒攒'); return; }
+  save.coins-=50; save.pendingSteps=(save.pendingSteps||0)+5; persist(); renderShop();
+  logEvent('shop_buy',{item:'steps5',price:50,coins:save.coins});
+  shopMsg('已买 +5 步，下一关生效');
+}
+function buyUndos(){
+  if((save.coins||0)<30){ shopMsg('金币不够，多打几局攒攒'); return; }
+  save.coins-=30; save.pendingUndos=(save.pendingUndos||0)+3; persist(); renderShop();
+  logEvent('shop_buy',{item:'undos3',price:30,coins:save.coins});
+  shopMsg('已买 +3 次撤销，下一关生效');
+}
+function buyDecor(n){
+  var owned=(save.ownedDecor||[]).indexOf(n)>=0;
+  if(owned){ save.decor=n; persist(); applyDecor(); renderShop(); shopMsg('已换上 '+DECOR[n-1].name); return; }
+  if((save.coins||0)<DECOR[n-1].price){ shopMsg('金币不够，多打几局攒攒'); return; }
+  save.coins-=DECOR[n-1].price;
+  save.ownedDecor=save.ownedDecor||[]; save.ownedDecor.push(n);
+  save.decor=n; persist(); applyDecor(); renderShop();
+  logEvent('shop_buy',{item:'decor'+n,price:DECOR[n-1].price,coins:save.coins});
+  shopMsg('已买下 '+DECOR[n-1].name+'，铺子换上新招牌了');
+}
+
 /* ============ 界面切换与输入 ============ */
 function showView(id){
   document.getElementById('homeView').classList.toggle('show',id==='homeView');
@@ -1015,6 +1187,13 @@ document.getElementById('dailyBtn').addEventListener('click',function(){ startLe
 document.getElementById('shelfBtn').addEventListener('click',function(){ renderShelf(); showPanel('shelfPanel'); });
 document.getElementById('boardBtn').addEventListener('click',function(){ renderBoard(); showPanel('boardPanel'); });
 document.getElementById('submitScore').addEventListener('click',submitScore);
+document.getElementById('shopBtn').addEventListener('click',function(){ renderShop(); showPanel('shopPanel'); });
+document.getElementById('resShop').addEventListener('click',function(){ renderShop(); showPanel('shopPanel'); });
+document.getElementById('buySteps').addEventListener('click',buySteps);
+document.getElementById('buyUndos').addEventListener('click',buyUndos);
+document.getElementById('buyDecor1').addEventListener('click',function(){ buyDecor(1); });
+document.getElementById('buyDecor2').addEventListener('click',function(){ buyDecor(2); });
+document.getElementById('buyDecor3').addEventListener('click',function(){ buyDecor(3); });
 document.getElementById('resNext').addEventListener('click',function(){ hidePanel('resultPanel'); startLevel(levelInfo.level+1); });
 document.getElementById('resShare').addEventListener('click',function(){ shareCard(); });
 document.getElementById('cardDl').addEventListener('click',function(){
@@ -1096,6 +1275,12 @@ window.MERGE_SHOP_TEST={
       level:isDaily?0:levelInfo.level,goal:levelInfo?levelInfo.goal:null,goalHi:goalHi,goalLo:goalLo,
       orderFamily:levelInfo?levelInfo.order.family:null,
       stars:totalStars(),bonusSteps:bonusSteps(),
+      undoLeft:undoLeft,coins:save.coins||0,
+      lockedCells:lockedCells.map(function(l){return {r:l.r,c:l.c};}),
+      obstacles:(function(){var o=[];for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var t=grid[r][c];if(t&&t.f==='obs')o.push({r:r,c:c,hits:t.hits||0});}return o;})(),
+      pendingSteps:save.pendingSteps||0,pendingUndos:save.pendingUndos||0,
+      decor:save.decor||0,orderBonus:orderBonus,
+      orderLeft:orderDeadline?Math.max(0,Math.ceil((orderDeadline-Date.now())/1000)):null,
       collected:save.collected,boxes:save.boxes,boxesSinceRare:save.boxesSinceRare,streak:save.streak};
   },
   drop:function(col){ drop(col); },
