@@ -51,15 +51,21 @@
   .cell{border-radius:12px;background:#f3e3c2;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .cell:active{transform:scale(.94)}
   #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
-  .pt{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:burst .9s ease-out forwards}
+  .pt{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;animation:burst 1.4s ease-out forwards}
   @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
-  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp 1.2s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
+  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
+  .floatScore.big{font-size:26px;color:#d9930d;text-shadow:0 2px 0 #fff,0 0 14px #ffd23f}
   @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1.15)}}
   @keyframes land{0%{transform:scale(1.18,.78)}60%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
-  @keyframes mergePop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+  @keyframes mergePop{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.94)}100%{transform:scale(1)}}
   @keyframes tileFlash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
   .tile.land{animation:land .28s ease-out}
-  .tile.mergePop{animation:mergePop .3s ease-out}
+  .tile.mergePop{animation:mergePop .45s ease-out}
+  .cell.mergeable{outline:3px solid #3fa66a;outline-offset:-1px;animation:mgPulse 1.2s infinite}
+  @keyframes mgPulse{0%,100%{outline-color:#3fa66a}50%{outline-color:#ffd23f}}
+  @keyframes boxPop{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+  #boxImg{animation:boxPop .6s ease-out}
+  .shopNote{font-size:11px;color:#8a6a45;margin-top:2px}
   .tile.flash{animation:tileFlash .3s ease-out}
   .cell.hot{outline:3px solid #ffd23f;animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{outline-color:#ffd23f}50%{outline-color:#fff}}
@@ -112,6 +118,7 @@
     <div id="shopBar">
       <div class="row"><span id="shopName">街边摊</span><span id="starCount">⭐ 0 / 180</span></div>
       <div class="bar"><i id="starBar" style="width:0%"></i></div>
+      <div class="shopNote">铺子升级进度 · 过关攒星星</div>
       <div id="streakLine">🔥 连签 0 天 · 帮奶奶把小铺开回老街第一名</div>
     </div>
     <div class="btnRow">
@@ -129,6 +136,7 @@
     <div id="shopBar">
       <div class="row"><span id="shopName2">街边摊</span><span id="starCount2">⭐ 0 / 180</span></div>
       <div class="bar"><i id="starBar2" style="width:0%"></i></div>
+      <div class="shopNote">铺子升级进度 · 过关攒星星</div>
       <div id="streakLine2">🔥 连签 0 天</div>
     </div>
     <div class="hud">
@@ -169,6 +177,19 @@
   <button class="closeBtn" id="resShare" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a;display:none">📣 分享成绩卡</button>
   <button class="closeBtn" id="resRetry" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">再玩一次</button>
   <button class="closeBtn" id="resHome" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">选关</button>
+</div></div>
+<div class="panel" id="cardPanel"><div class="card">
+  <h2>📣 成绩卡</h2>
+  <img id="cardImg" style="width:100%;border-radius:12px;border:1px solid #d9b98a;display:block" alt="成绩卡">
+  <p style="margin-top:8px">链接已复制，发给朋友，点开就是同一关。</p>
+  <button class="closeBtn" id="cardDl" type="button">⬇ 下载图片</button>
+  <button class="closeBtn" id="cardClose" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">关掉</button>
+</div></div>
+<div class="panel" id="boxPanel"><div class="card" style="text-align:center">
+  <img id="boxImg" src="assets/mystery-box.png" style="width:120px;height:120px" alt="神秘盒">
+  <h2 id="boxTitle">🎁 神秘盒</h2>
+  <p id="boxText" style="text-align:center"></p>
+  <button class="closeBtn" id="boxClose" type="button">收下</button>
 </div></div>
 <div class="panel" id="shelfPanel"><div class="card">
   <h2>🗄️ 收藏架</h2><p>合并过的货物会进图鉴。集齐一套，永久 +1 步（最多 +3）。</p>
@@ -222,6 +243,19 @@ var STORY={
  40:'铺子上了老街美食榜，隔壁街的人也骑车来吃。',
  50:'奶奶笑着说：再努一把，咱们就是老街第一名了。',
  60:'老街第一！奶奶把金招牌挂上门头，今晚全街免费吃拉面。'};
+/* 奶奶每关一句话：过关一句，失败一句安慰（按关号轮着来，不只每 10 关） */
+var GRANDMA_WIN=[
+ '奶奶说：这一手合得漂亮，客人排到门口了。',
+ '奶奶笑着摆摆手：慢点吃，还有一锅在蒸。',
+ '奶奶说：这手艺，比你爸当年强。',
+ '奶奶把新招牌擦了又擦：今天又多一个回头客。',
+ '奶奶说：别急，慢慢来，好味道都是等出来的。',
+ '奶奶偷偷多给你盛了一碗：干活的人得多吃点。'];
+var GRANDMA_FAIL=[
+ '奶奶说：没事没事，翻了锅咱再蒸一锅。',
+ '奶奶拍拍你：这关不急，先喝口汤再来。',
+ '奶奶说：我年轻时也翻过锅，多练两次就会了。',
+ '奶奶笑着说：输一局不算啥，铺子还开着呢。'];
 /* 铺子升级：星星总数推着走 */
 function shopTier(stars){
   if(stars>=120) return {idx:2,name:'老街第一', next:null, pct:100};
@@ -363,12 +397,18 @@ function maybeBox(){
   }
   boxesThisGame++;
   document.getElementById('toast').innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+msg;
+  /* 开盒弹奖励横幅：写清开出什么 */
+  var kindName=kind==='common'?'普通神秘盒':kind==='rare'?'稀有神秘盒':'传说神秘盒';
+  document.getElementById('boxTitle').textContent='🎁 '+kindName;
+  document.getElementById('boxTitle').style.color=kind==='legend'?'#c2571b':'#4a3226';
+  document.getElementById('boxText').textContent=msg.replace(/^神秘盒：/,'');
+  showPanel('boxPanel');
   sndBox();
   logEvent('box_open',{kind:kind,reward:reward,boxes_total:save.boxes});
   persist();
 }
 function resolveMerges(){
-  var chain=0, fx=null;
+  var chain=0, fx=null, scoreBefore=score, orderJust=false;
   while(true){
     var group=findAnyMergeGroup(); if(!group) break;
     chain++;
@@ -382,7 +422,7 @@ function resolveMerges(){
     if(!save.collected[newVal]){ save.collected[newVal]=true; persist(); }
     /* 订单：合出指定配方、够档位就记一笔（规则不动，仍是 +100 分奖励） */
     if(!orderDone && f===levelInfo.order.family && newVal>=levelInfo.order.minTier){
-      orderGot++; if(orderGot>=levelInfo.order.count){ orderDone=true; score+=100; toast('✅ 订单完成 +100 分'); }
+      orderGot++; if(orderGot>=levelInfo.order.count){ orderDone=true; orderJust=true; score+=100; toast('✅ 订单完成 +100 分'); }
     }
     /* 目标：both=订单家族合 tierHi、另一家族合 tierLo；tiles=指定配方合 tier 够 count 个 */
     if(!goalDone){
@@ -419,34 +459,40 @@ function resolveMerges(){
     var fr=fx.r, fc=fx.c;
     for(var rr=0;rr<ROWS;rr++) for(var cc=0;cc<COLS;cc++){ var tt=grid[rr][cc]; if(tt&&tt.id===fx.id){ fr=rr; fc=cc; } }
     lastMerge={r:fr,c:fc}; mergeFlash=true;
-    setTimeout(function(){ mergeFlash=false; },300);
+    setTimeout(function(){ mergeFlash=false; },450);
   }
   render();
-  if(fx) spawnMergeFx(fx,fr,fc,big);
+  if(fx) spawnMergeFx(fx,fr,fc,big,score-scoreBefore,orderJust);
   return big;
 }
-/* 合并特效：粒子爆 + 分数飘字（按合成大小分级） */
-function spawnMergeFx(fx,r,c,big){
+/* 合并特效：粒子爆 + 分数飘字（按合成大小分级；飘字 = 本次落子总分变化） */
+function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
   var cellEl=boardEl.children[r*COLS+c];
   if(!cellEl) return;
   var fxEl=document.getElementById('fx');
   var cx=cellEl.offsetLeft+cellEl.offsetWidth/2, cy=cellEl.offsetTop+cellEl.offsetHeight/2;
-  var n=big?16:(fx.newVal>=3?10:6);
+  var n=big?24:(fx.newVal>=3?14:8);
   var colors=['#e8a33d','#c2571b','#ffd23f','#fff3df','#e07b2e'];
   for(var i=0;i<n;i++){
     var s=document.createElement('span'); s.className='pt';
-    var ang=Math.random()*Math.PI*2, dist=24+Math.random()*(big?44:26);
+    var ang=Math.random()*Math.PI*2, dist=32+Math.random()*(big?64:40);
     s.style.left=cx+'px'; s.style.top=cy+'px';
     s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
     s.style.setProperty('--dy',Math.sin(ang)*dist+'px');
     s.style.background=colors[i%colors.length];
     fxEl.appendChild(s);
-    (function(el){ setTimeout(function(){ el.remove(); },950); })(s);
+    (function(el){ setTimeout(function(){ el.remove(); },1450); })(s);
   }
   var fs=document.createElement('span'); fs.className='floatScore';
-  fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+fx.gained;
+  fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+(typeof totalGained==='number'?totalGained:fx.gained);
   fxEl.appendChild(fs);
-  setTimeout(function(){ fs.remove(); },1250);
+  setTimeout(function(){ fs.remove(); },1550);
+  if(orderJust){
+    var os=document.createElement('span'); os.className='floatScore big';
+    os.style.left=cx+'px'; os.style.top=(cy-36)+'px'; os.textContent='+100 订单';
+    fxEl.appendChild(os);
+    setTimeout(function(){ os.remove(); },1550);
+  }
 }
 function checkEnd(){
   if(goalDone){ endLevel(); return true; }
@@ -513,8 +559,14 @@ function endLevel(){
   document.getElementById('resText').textContent='得分 '+score+' · 用时 '+dur+' 秒。'+fb+(won&&isWeekend()?' 🎉 周末双倍星星！':'');
   var rs=document.getElementById('resStory');
   var storyTxt='';
-  if(won&&!isDaily&&levelInfo.level%10===0){
-    storyTxt=(STORY[levelInfo.level]||'')+' 🏅 里程碑：第 '+levelInfo.level+' 关打通，永久 +1 步（已 +'+milestoneSteps()+' 步）。';
+  if(won){
+    if(isDaily) storyTxt='奶奶说：今天的谜题都难不倒你，真有你的。';
+    else{
+      storyTxt=GRANDMA_WIN[(levelInfo.level-1)%GRANDMA_WIN.length];
+      if(levelInfo.level%10===0) storyTxt+=' '+(STORY[levelInfo.level]||'')+' 🏅 里程碑：第 '+levelInfo.level+' 关打通，永久 +1 步（已 +'+milestoneSteps()+' 步）。';
+    }
+  } else {
+    storyTxt=isDaily?'奶奶说：谜题嘛，明天再来也一样。':GRANDMA_FAIL[levelInfo.level%GRANDMA_FAIL.length];
   }
   rs.textContent=storyTxt; rs.style.display=storyTxt?'block':'none';
   document.getElementById('resNext').style.display=(won&&!isDaily&&levelInfo.level<60)?'block':'none';
@@ -552,7 +604,7 @@ function startLevel(n,opts){
   var goalImgs='';
   if(levelInfo.goal.kind==='tiles'){ goalImgs='<div class="goalImgs">'+goalImgTag(levelInfo.goal.family,levelInfo.goal.tier)+'</div>'; }
   else { var of=levelInfo.order.family, xf=of==='z'?'j':'z'; goalImgs='<div class="goalImgs">'+goalImgTag(of,levelInfo.goal.tierHi)+goalImgTag(xf,levelInfo.goal.tierLo)+'</div>'; }
-  document.getElementById('orderCard').innerHTML=goalImgs+'目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸':'煎')+'</b> 的 <b>'+TIERS[levelInfo.order.minTier-1].n+'</b> 及以上 ×'+levelInfo.order.count+'（完成 +100 分）';
+  document.getElementById('orderCard').innerHTML=goalImgs+'目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸':'煎')+'</b> 的 <b>'+TIERS[levelInfo.order.minTier-1].n+'</b> 及以上 ×'+levelInfo.order.count+'（完成 +100 分）<div style="margin-top:2px;color:#8a6a45">相同数字才能合，连在一起就升级。</div>';
   setFamily('z');
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:levelInfo.goal.kind==='tiles'?('tiles '+levelInfo.goal.family+levelInfo.goal.tier+'x'+levelInfo.goal.count):('both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo),moves:movesLeft,bonus_steps:extraSteps()});
   showView('gameView'); render(); toast('');
@@ -585,6 +637,7 @@ function drop(col){
   ensureAudio();
   var row=lowestEmptyRow(col);
   if(row<0){ toast('这列满了，换一列。'); return; }
+  toast(''); /* 落块成功就清掉“这列满了”，不滞留 */
   locked=true;
   hist.push(snap()); if(hist.length>50) hist.shift();
   var val=nextVal, lucky=(luckyCell&&luckyCell.r===row&&luckyCell.c===col);
@@ -693,6 +746,9 @@ function render(){
     nt.textContent=TIERS[nextVal-1].e; nt.style.background=TIERS[nextVal-1].c;
   }
   var cells=boardEl.children;
+  /* 能合的组描边亮一下：规则看得见 */
+  var mg=findAnyMergeGroup(), mgSet={};
+  if(mg) mg.forEach(function(p){ mgSet[p[0]+','+p[1]]=true; });
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
     var cell=cells[r*COLS+c], t=grid[r][c];
     var hot=(hoverCol===c&&!over), ghost=false;
@@ -700,7 +756,7 @@ function render(){
       var lr=lowestEmptyRow(hoverCol);
       if(lr===r&&hoverCol===c) ghost=true;
     }
-    cell.className='cell'+(hot?' hot':'')+(ghost?' ghost':'');
+    cell.className='cell'+(hot?' hot':'')+(ghost?' ghost':'')+(mgSet[r+','+c]?' mergeable':'');
     var idx=r*COLS+c;
     var key=(t?t.id+'|'+t.v+'|'+t.f:'-')+(t&&t.id===justDroppedId?'/land':'')+(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c?'/pop':'');
     if(cellKeys[idx]!==key){
@@ -820,6 +876,12 @@ document.getElementById('boardBtn').addEventListener('click',function(){ renderB
 document.getElementById('submitScore').addEventListener('click',submitScore);
 document.getElementById('resNext').addEventListener('click',function(){ hidePanel('resultPanel'); startLevel(levelInfo.level+1); });
 document.getElementById('resShare').addEventListener('click',function(){ shareCard(); });
+document.getElementById('cardDl').addEventListener('click',function(){
+  if(!cardBlobUrl) return;
+  var a=document.createElement('a'); a.href=cardBlobUrl; a.download='merge-shop-level-'+(lastResult?lastResult.level:0)+'.png'; a.click();
+});
+document.getElementById('cardClose').addEventListener('click',function(){ hidePanel('cardPanel'); });
+document.getElementById('boxClose').addEventListener('click',function(){ hidePanel('boxPanel'); });
 document.getElementById('resRetry').addEventListener('click',function(){ hidePanel('resultPanel'); startLevel(isDaily?0:levelInfo.level,{daily:isDaily}); });
 document.getElementById('resHome').addEventListener('click',function(){ hidePanel('resultPanel'); renderHome(); showView('homeView'); });
 document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click',function(){ hidePanel(b.dataset.close); }); });
@@ -844,6 +906,7 @@ renderHome();
 })();
 
 /* ============ 成绩卡：过关后一键生成一张图（带链接，点开就是同一关） ============ */
+var cardBlobUrl=null;
 function shareCard(){
   var r=lastResult; if(!r||!r.won) return;
   var base=location.href.split('?')[0].split('#')[0];
@@ -871,22 +934,13 @@ function shareCard(){
   x.fillText(url,270,484);
   x.fillStyle='#8a6a45'; x.font='22px sans-serif';
   x.fillText('合合小铺 Merge Shop',270,600);
-  var btn=document.getElementById('resShare');
+  /* 生成后直接弹窗预览那张图，不只改一句按钮文案 */
   cv.toBlob(function(blob){
     if(!blob) return;
-    var file=null;
-    try{ file=new File([blob],'merge-shop-level-'+r.level+'.png',{type:'image/png'}); }catch(e){}
-    var done=function(){
-      if(btn){ btn.textContent='✅ 成绩卡已生成，链接已复制'; setTimeout(function(){ btn.textContent='📣 分享成绩卡'; },2500); }
-    };
-    var dl=function(){
-      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='merge-shop-level-'+r.level+'.png'; a.click();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); },5000);
-      done();
-    };
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
-      navigator.share({files:[file],text:'我在合合小铺过了第 '+r.level+' 关，得了 '+r.score+' 分！ '+url}).then(done,function(){ dl(); });
-    } else dl();
+    if(cardBlobUrl) URL.revokeObjectURL(cardBlobUrl);
+    cardBlobUrl=URL.createObjectURL(blob);
+    document.getElementById('cardImg').src=cardBlobUrl;
+    showPanel('cardPanel');
   });
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).catch(function(){}); }
   logEvent('share_card',{level:r.level,score:r.score,stars:r.stars});
