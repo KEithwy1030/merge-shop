@@ -51,16 +51,18 @@
   .cell{border-radius:12px;background:#f3e3c2;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .cell:active{transform:scale(.94)}
   #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
-  .pt{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;animation:burst 1.4s ease-out forwards}
+  .pt{position:absolute;width:20px;height:20px;border-radius:50%;pointer-events:none;animation:burst 2s ease-out forwards}
   @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
   .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
-  .floatScore.big{font-size:26px;color:#d9930d;text-shadow:0 2px 0 #fff,0 0 14px #ffd23f}
+  .floatScore.big{font-size:30px;color:#d9930d;text-shadow:0 2px 0 #fff,0 0 14px #ffd23f}
   @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1.15)}}
   @keyframes land{0%{transform:scale(1.18,.78)}60%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
-  @keyframes mergePop{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+  @keyframes mergePop{0%{transform:scale(1)}35%{transform:scale(1.6)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+  #board.flash{animation:boardFlash .5s ease-out}
+  @keyframes boardFlash{0%{filter:brightness(1.8)}100%{filter:brightness(1)}}
   @keyframes tileFlash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
   .tile.land{animation:land .28s ease-out}
-  .tile.mergePop{animation:mergePop .45s ease-out}
+  .tile.mergePop{animation:mergePop .6s ease-out}
   .cell.mergeable{outline:3px solid #3fa66a;outline-offset:-1px;animation:mgPulse 1.2s infinite}
   @keyframes mgPulse{0%,100%{outline-color:#3fa66a}50%{outline-color:#ffd23f}}
   @keyframes boxPop{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
@@ -75,6 +77,10 @@
   .tile .e{font-size:26px;line-height:1}
   .tile .n{font-size:11px;line-height:1.2;margin-top:1px}
   .tile .f{position:absolute;top:2px;right:5px;font-size:10px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 3px}
+  .tnum{position:absolute;left:5px;bottom:2px;font-size:20px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 5px rgba(0,0,0,.6);line-height:1;pointer-events:none}
+  #orderProg{font-weight:700;color:#c2571b;margin-top:2px}
+  #resStarLine{font-size:15px;font-weight:700;color:#c2571b;text-align:center;margin:2px 0 4px}
+  #resOrderLine{font-size:15px;font-weight:700;color:#c2571b;text-align:center;margin:2px 0 4px}
   .btnRow{display:flex;gap:8px;margin-top:12px}
   button.act{flex:1;background:#c2571b;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;padding:12px;cursor:pointer}
   button.act.sec{background:#fff3df;color:#4a3226;border:1px solid #d9b98a}
@@ -103,7 +109,7 @@
   .board-list{margin:8px 0;font-size:14px;line-height:1.9}
   .closeBtn{margin-top:12px;width:100%;background:#c2571b;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;padding:11px;cursor:pointer}
   #nextRow{display:flex;align-items:center;gap:10px;margin-top:6px}
-  #nextTile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex:none}
+  #nextTile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex:none;position:relative}
   #nextTxt{font-size:14px;color:#8a6a45}
 </style>
 </head>
@@ -171,6 +177,8 @@
 <!-- 结算 / 面板 -->
 <div class="panel" id="resultPanel"><div class="card">
   <h2 id="resTitle">过关！</h2><div class="stars" id="resStars">⭐⭐⭐</div>
+  <p id="resStarLine" style="display:none"></p>
+  <p id="resOrderLine" style="display:none"></p>
   <p id="resText"></p>
   <p id="resStory" style="display:none"></p>
   <button class="closeBtn" id="resNext" type="button">下一关</button>
@@ -471,7 +479,7 @@ function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
   if(!cellEl) return;
   var fxEl=document.getElementById('fx');
   var cx=cellEl.offsetLeft+cellEl.offsetWidth/2, cy=cellEl.offsetTop+cellEl.offsetHeight/2;
-  var n=big?24:(fx.newVal>=3?14:8);
+  var n=36;
   var colors=['#e8a33d','#c2571b','#ffd23f','#fff3df','#e07b2e'];
   for(var i=0;i<n;i++){
     var s=document.createElement('span'); s.className='pt';
@@ -481,17 +489,20 @@ function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
     s.style.setProperty('--dy',Math.sin(ang)*dist+'px');
     s.style.background=colors[i%colors.length];
     fxEl.appendChild(s);
-    (function(el){ setTimeout(function(){ el.remove(); },1450); })(s);
+    (function(el){ setTimeout(function(){ el.remove(); },2000); })(s);
   }
+  /* 棋盘闪一下白光 */
+  boardEl.classList.remove('flash'); void boardEl.offsetWidth; boardEl.classList.add('flash');
+  setTimeout(function(){ boardEl.classList.remove('flash'); },500);
   var fs=document.createElement('span'); fs.className='floatScore';
   fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+(typeof totalGained==='number'?totalGained:fx.gained);
   fxEl.appendChild(fs);
   setTimeout(function(){ fs.remove(); },1550);
   if(orderJust){
     var os=document.createElement('span'); os.className='floatScore big';
-    os.style.left=cx+'px'; os.style.top=(cy-36)+'px'; os.textContent='+100 订单';
+    os.style.left=cx+'px'; os.style.top=(cy-36)+'px'; os.textContent='+100';
     fxEl.appendChild(os);
-    setTimeout(function(){ os.remove(); },1550);
+    setTimeout(function(){ os.remove(); },2000);
   }
 }
 function checkEnd(){
@@ -539,6 +550,7 @@ function endLevel(){
   over=true; locked=true;
   var dur=Math.round((Date.now()-startTime)/1000);
   var won=goalDone, stars=won?starsFor():0;
+  var prevStars=isDaily?0:(save.stars[levelInfo.level]||0); /* 更新前取值：算本局涨了几颗星 */
   if(won&&isWeekend()) stars*=2; /* 周末双倍星星 */
   if(won) sndWin(); else sndFail();
   lastResult={level:isDaily?0:levelInfo.level,score:score,stars:stars,won:won,daily:isDaily};
@@ -556,6 +568,17 @@ function endLevel(){
   logEvent(isDaily?'daily_end':'level_end',{level:isDaily?0:levelInfo.level,score:score,stars:stars,won:won,duration_sec:dur,merges:merges,goalHi:goalHi,goalLo:goalLo});
   document.getElementById('resTitle').textContent=won?(isDaily?'谜题解开！':'过关！'):'没过关';
   document.getElementById('resStars').textContent=won?'⭐'.repeat(stars):'—';
+  /* 本局攒了几颗星：重玩同一关没涨也写清 */
+  var sl=document.getElementById('resStarLine');
+  if(won){
+    var gained=stars-prevStars;
+    sl.textContent=gained>0?('本局 +'+gained+' ⭐'):('已是本关最高');
+    sl.style.display='block';
+  } else sl.style.display='none';
+  /* 订单完成时结算单列一行 */
+  var ol=document.getElementById('resOrderLine');
+  if(orderDone){ ol.textContent='订单 +100'; ol.style.display='block'; }
+  else ol.style.display='none';
   document.getElementById('resText').textContent='得分 '+score+' · 用时 '+dur+' 秒。'+fb+(won&&isWeekend()?' 🎉 周末双倍星星！':'');
   var rs=document.getElementById('resStory');
   var storyTxt='';
@@ -570,7 +593,7 @@ function endLevel(){
   }
   rs.textContent=storyTxt; rs.style.display=storyTxt?'block':'none';
   document.getElementById('resNext').style.display=(won&&!isDaily&&levelInfo.level<60)?'block':'none';
-  document.getElementById('resShare').style.display=won?'block':'none';
+  document.getElementById('resShare').style.display='block'; /* 失败也能分享成绩卡 */
   document.getElementById('resRetry').style.display='block';
   document.getElementById('resultPanel').classList.add('show');
   renderHome();
@@ -604,7 +627,7 @@ function startLevel(n,opts){
   var goalImgs='';
   if(levelInfo.goal.kind==='tiles'){ goalImgs='<div class="goalImgs">'+goalImgTag(levelInfo.goal.family,levelInfo.goal.tier)+'</div>'; }
   else { var of=levelInfo.order.family, xf=of==='z'?'j':'z'; goalImgs='<div class="goalImgs">'+goalImgTag(of,levelInfo.goal.tierHi)+goalImgTag(xf,levelInfo.goal.tierLo)+'</div>'; }
-  document.getElementById('orderCard').innerHTML=goalImgs+'目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸':'煎')+'</b> 的 <b>'+TIERS[levelInfo.order.minTier-1].n+'</b> 及以上 ×'+levelInfo.order.count+'（完成 +100 分）<div style="margin-top:2px;color:#8a6a45">相同数字才能合，连在一起就升级。</div>';
+  document.getElementById('orderCard').innerHTML=goalImgs+'目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸':'煎')+'</b> 的 <b>'+TIERS[levelInfo.order.minTier-1].n+'</b> 及以上 ×'+levelInfo.order.count+'（完成 +100 分）<div style="margin-top:2px;color:#8a6a45">相同数字才能合，连在一起就升级。</div><div id="orderProg"></div>';
   setFamily('z');
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:levelInfo.goal.kind==='tiles'?('tiles '+levelInfo.goal.family+levelInfo.goal.tier+'x'+levelInfo.goal.count):('both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo),moves:movesLeft,bonus_steps:extraSteps()});
   showView('gameView'); render(); toast('');
@@ -636,7 +659,11 @@ function drop(col){
   if(locked){ if(pendingCols.length<5) pendingCols.push(col); return; } /* 连点排队：先进先出，不丢步 */
   ensureAudio();
   var row=lowestEmptyRow(col);
-  if(row<0){ toast('这列满了，换一列。'); return; }
+  /* “这列满了”红字：点任何一列都立刻清掉；再点同一满列也不重现，只清掉 */
+  var toastEl=document.getElementById('toast');
+  var fullMsg='这列满了，换一列。';
+  var wasFull=(toastEl.textContent===fullMsg);
+  if(row<0){ toast(wasFull?'':fullMsg); return; }
   toast(''); /* 落块成功就清掉“这列满了”，不滞留 */
   locked=true;
   hist.push(snap()); if(hist.length>50) hist.shift();
@@ -718,6 +745,12 @@ function render(){
   updateScore();
   document.getElementById('targetVal').textContent=levelInfo?goalText():'—';
   document.getElementById('movesVal').textContent=movesLeft;
+  /* 订单卡实时更新：每次合并后重写进度 */
+  var op=document.getElementById('orderProg');
+  if(op&&levelInfo){
+    var ofName=levelInfo.order.family==='z'?'蒸':'煎';
+    op.textContent=orderDone?('订单：'+levelInfo.order.count+'/'+levelInfo.order.count+' ✅ 已完成 +100 分'):('订单：'+orderGot+'/'+levelInfo.order.count+'（'+ofName+' '+TIERS[levelInfo.order.minTier-1].n+' 及以上）');
+  }
   var gp=document.getElementById('goalProg');
   if(gp&&levelInfo){
     if(levelInfo.goal.kind==='tiles'){
@@ -735,7 +768,7 @@ function render(){
   if(ub) ub.style.opacity=(hist.length&&!over)?1:.45;
   var nt=document.getElementById('nextTile');
   if(nextVal<=5){
-    nt.textContent='';
+    nt.innerHTML='<span class="tnum">'+nextVal+'</span>';
     nt.style.backgroundImage='url(assets/tiles-'+(family==='z'?'steamed':'fried')+'.png)';
     nt.style.backgroundSize='500% 100%';
     nt.style.backgroundPosition=((nextVal-1)*25)+'% 0';
@@ -743,7 +776,7 @@ function render(){
     nt.style.backgroundColor='#f3e3c2';
   } else {
     nt.style.backgroundImage='none';
-    nt.textContent=TIERS[nextVal-1].e; nt.style.background=TIERS[nextVal-1].c;
+    nt.innerHTML=TIERS[nextVal-1].e+'<span class="tnum">'+nextVal+'</span>'; nt.style.background=TIERS[nextVal-1].c;
   }
   var cells=boardEl.children;
   /* 能合的组描边亮一下：规则看得见 */
@@ -766,9 +799,9 @@ function render(){
       if(t.id===justDroppedId) extra+=' land';
       if(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c) extra+=' mergePop flash';
       if(t.v<=5){
-        cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span></div>';
+        cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="tnum">'+t.v+'</span></div>';
       } else {
-        cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tile-'+(t.f==='z'?'steamed':'fried')+'-'+t.v+'.png);background-size:cover"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span></div>';
+        cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tile-'+(t.f==='z'?'steamed':'fried')+'-'+t.v+'.png);background-size:cover"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="tnum">'+t.v+'</span></div>';
       }
     }
   }
@@ -866,7 +899,7 @@ document.getElementById('restartBtn').addEventListener('click',function(){
   startLevel(isDaily?0:levelInfo.level,{daily:isDaily});
 });
 document.getElementById('homeBtn').addEventListener('click',function(){ renderHome(); showView('homeView'); });
-document.getElementById('resumeBtn').addEventListener('click',function(){ showView('gameView'); });
+document.getElementById('resumeBtn').addEventListener('click',function(){ showView('gameView'); toast('继续上局 · 得分 '+score); });
 document.getElementById('dailyBtn2').addEventListener('click',function(){ startLevel(0,{daily:true}); });
 document.getElementById('shelfBtn2').addEventListener('click',function(){ renderShelf(); showPanel('shelfPanel'); });
 document.getElementById('boardBtn2').addEventListener('click',function(){ renderBoard(); showPanel('boardPanel'); });
@@ -908,7 +941,7 @@ renderHome();
 /* ============ 成绩卡：过关后一键生成一张图（带链接，点开就是同一关） ============ */
 var cardBlobUrl=null;
 function shareCard(){
-  var r=lastResult; if(!r||!r.won) return;
+  var r=lastResult; if(!r) return;
   var base=location.href.split('?')[0].split('#')[0];
   var url=base+(r.daily?'':'?level='+r.level);
   var cv=document.createElement('canvas'); cv.width=540; cv.height=675;
@@ -920,7 +953,7 @@ function shareCard(){
   x.fillStyle='#8a6a45'; x.font='28px sans-serif';
   x.fillText(r.daily?'每日谜题':('第 '+r.level+' 关'),270,138);
   x.fillStyle='#e8a33d'; x.font='bold 56px sans-serif';
-  x.fillText('★'.repeat(Math.max(1,r.stars)),270,212);
+  x.fillText(r.won?'★'.repeat(Math.max(1,r.stars)):'没过关，再接再厉',270,212);
   x.fillStyle='#4a3226'; x.font='bold 42px sans-serif';
   x.fillText('得分 '+r.score,270,292);
   x.fillStyle='#8a6a45'; x.font='28px sans-serif';
