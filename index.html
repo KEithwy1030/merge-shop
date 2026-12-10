@@ -51,16 +51,16 @@
   .cell{border-radius:12px;background:#f3e3c2;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .cell:active{transform:scale(.94)}
   #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
-  .pt{position:absolute;width:20px;height:20px;border-radius:50%;pointer-events:none;animation:burst 2s ease-out forwards}
+  .pt{position:absolute;width:26px;height:26px;border-radius:50%;pointer-events:none;animation:burst 2s ease-out forwards}
   @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
-  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
+  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:20px;pointer-events:none;animation:floatUp 1.5s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
   .floatScore.big{font-size:30px;color:#d9930d;text-shadow:0 2px 0 #fff,0 0 14px #ffd23f}
   @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1.15)}}
   @keyframes land{0%{transform:scale(1.18,.78)}60%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
-  @keyframes mergePop{0%{transform:scale(1)}35%{transform:scale(1.6)}70%{transform:scale(.94)}100%{transform:scale(1)}}
-  #board.flash{animation:boardFlash .5s ease-out}
-  @keyframes boardFlash{0%{filter:brightness(1.8)}100%{filter:brightness(1)}}
-  @keyframes tileFlash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
+  @keyframes mergePop{0%{transform:scale(1)}35%{transform:scale(1.9)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+  #board.flash{animation:boardFlash .3s ease-out}
+  @keyframes boardFlash{0%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+  @keyframes tileFlash{0%{filter:brightness(1.3);box-shadow:0 0 0 3px #ffd23f,0 0 16px 4px rgba(255,210,63,.85)}100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(255,210,63,0)}}
   .tile.land{animation:land .28s ease-out}
   .tile.mergePop{animation:mergePop .6s ease-out}
   .cell.mergeable{outline:3px solid #3fa66a;outline-offset:-1px;animation:mgPulse 1.2s infinite}
@@ -467,7 +467,7 @@ function resolveMerges(){
     var fr=fx.r, fc=fx.c;
     for(var rr=0;rr<ROWS;rr++) for(var cc=0;cc<COLS;cc++){ var tt=grid[rr][cc]; if(tt&&tt.id===fx.id){ fr=rr; fc=cc; } }
     lastMerge={r:fr,c:fc}; mergeFlash=true;
-    setTimeout(function(){ mergeFlash=false; },450);
+    setTimeout(function(){ mergeFlash=false; },650); /* 盖住 .6s 弹跳动画，中途重渲染也不提前掐掉 */
   }
   render();
   if(fx) spawnMergeFx(fx,fr,fc,big,score-scoreBefore,orderJust);
@@ -479,21 +479,23 @@ function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
   if(!cellEl) return;
   var fxEl=document.getElementById('fx');
   var cx=cellEl.offsetLeft+cellEl.offsetWidth/2, cy=cellEl.offsetTop+cellEl.offsetHeight/2;
-  var n=36;
-  var colors=['#e8a33d','#c2571b','#ffd23f','#fff3df','#e07b2e'];
+  var n=big?56:40;
+  var colors=['#e8a33d','#c2571b','#ffd23f','#fff3df','#e07b2e','#ffffff'];
   for(var i=0;i<n;i++){
     var s=document.createElement('span'); s.className='pt';
     var ang=Math.random()*Math.PI*2, dist=32+Math.random()*(big?64:40);
+    var col=colors[i%colors.length];
     s.style.left=cx+'px'; s.style.top=cy+'px';
     s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
     s.style.setProperty('--dy',Math.sin(ang)*dist+'px');
-    s.style.background=colors[i%colors.length];
+    s.style.background=col;
+    s.style.boxShadow='0 0 12px 3px '+col;
     fxEl.appendChild(s);
     (function(el){ setTimeout(function(){ el.remove(); },2000); })(s);
   }
-  /* 棋盘闪一下白光 */
+  /* 棋盘闪一下白光：0.3 秒、柔一点，别把合出的块也洗白看不见 */
   boardEl.classList.remove('flash'); void boardEl.offsetWidth; boardEl.classList.add('flash');
-  setTimeout(function(){ boardEl.classList.remove('flash'); },500);
+  setTimeout(function(){ boardEl.classList.remove('flash'); },320);
   var fs=document.createElement('span'); fs.className='floatScore';
   fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+(typeof totalGained==='number'?totalGained:fx.gained);
   fxEl.appendChild(fs);
@@ -568,11 +570,12 @@ function endLevel(){
   logEvent(isDaily?'daily_end':'level_end',{level:isDaily?0:levelInfo.level,score:score,stars:stars,won:won,duration_sec:dur,merges:merges,goalHi:goalHi,goalLo:goalLo});
   document.getElementById('resTitle').textContent=won?(isDaily?'谜题解开！':'过关！'):'没过关';
   document.getElementById('resStars').textContent=won?'⭐'.repeat(stars):'—';
-  /* 本局攒了几颗星：重玩同一关没涨也写清 */
+  /* 星星一行写清：本关几星 · 总星星涨几颗 · 涨后总数（每日谜题不计入总星星，涨 0） */
   var sl=document.getElementById('resStarLine');
   if(won){
-    var gained=stars-prevStars;
-    sl.textContent=gained>0?('本局 +'+gained+' ⭐'):('已是本关最高');
+    var gained=isDaily?0:Math.max(0,stars-prevStars);
+    var cn={1:'一',2:'二',3:'三',4:'四',5:'五',6:'六'}[stars]||stars;
+    sl.textContent='本关'+cn+'星 · 总星星 +'+gained+'（'+totalStars()+'/180）';
     sl.style.display='block';
   } else sl.style.display='none';
   /* 订单完成时结算单列一行 */
@@ -611,6 +614,7 @@ function startLevel(n,opts){
   }
   grid=emptyGrid(); score=0; merges=0; over=false; locked=false; dropCount=0;
   hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; shownScore=0; cellKeys=[];
+  document.getElementById('fx').innerHTML=''; /* 上一局的粒子飘字清掉，不带进新局 */
   orderDone=false; orderGot=0; goalHi=0; goalLo=0; goalDone=false; boxesThisGame=0; firstMergeDone=false;
   family='z';
   movesLeft=levelInfo.moves+(isDaily?0:extraSteps());
@@ -656,14 +660,15 @@ function undo(){
 }
 function drop(col){
   if(over) return;
-  if(locked){ if(pendingCols.length<5) pendingCols.push(col); return; } /* 连点排队：先进先出，不丢步 */
+  var fullMsg='这列满了，换一列。';
+  if(locked){
+    /* 落子没落定就点了满列：不等结算，直接出红字，不排队——排队会等合并腾出格子再落子，看着像“点了满列却扣了步” */
+    if(lowestEmptyRow(col)<0){ toast(fullMsg); return; }
+    if(pendingCols.length<5) pendingCols.push(col); return; /* 连点排队：先进先出，不丢步 */
+  }
   ensureAudio();
   var row=lowestEmptyRow(col);
-  /* “这列满了”红字：点任何一列都立刻清掉；再点同一满列也不重现，只清掉 */
-  var toastEl=document.getElementById('toast');
-  var fullMsg='这列满了，换一列。';
-  var wasFull=(toastEl.textContent===fullMsg);
-  if(row<0){ toast(wasFull?'':fullMsg); return; }
+  if(row<0){ toast(fullMsg); return; } /* 点满列永远出红字，不靠再点一次来消 */
   toast(''); /* 落块成功就清掉“这列满了”，不滞留 */
   locked=true;
   hist.push(snap()); if(hist.length>50) hist.shift();
@@ -711,6 +716,13 @@ function maxTierOf(fam){
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){ var t=grid[r][c]; if(t&&t.f===fam&&t.v>m) m=t.v; }
   return m;
 }
+/* 目标计数口径：goalHi 只算目标配方的合并；盘上另一配方的 5 号不算——
+   玩家看的是“盘上有两块 5 号”，显示必须把“盘上有几个算数的、另一配方有几个不算”写清 */
+function countTierOf(fam,tier){
+  var n=0;
+  for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){ var t=grid[r][c]; if(t&&t.f===fam&&t.v>=tier) n++; }
+  return n;
+}
 function updateScore(){
   var el=document.getElementById('scoreVal');
   /* 从当前显示的数字接着数，不从旧的 shownScore 重数——
@@ -755,7 +767,8 @@ function render(){
   if(gp&&levelInfo){
     if(levelInfo.goal.kind==='tiles'){
       var gf=levelInfo.goal.family, gm=maxTierOf(gf), gt=levelInfo.goal.tier;
-      gp.textContent=(gf==='z'?'蒸':'煎')+'：最高 '+(gm||'无')+' 号'+(gm>=gt?' ✓':gm?'（差 '+(gt-gm)+' 级到 '+gt+' 号）':'')+' · 已合 '+goalHi+'/'+levelInfo.goal.count;
+      var onB=countTierOf(gf,gt), of=gf==='z'?'j':'z', onO=countTierOf(of,gt);
+      gp.textContent=(gf==='z'?'蒸':'煎')+'：最高 '+(gm||'无')+' 号'+(gm>=gt?' ✓':gm?'（差 '+(gt-gm)+' 级到 '+gt+' 号）':'')+' · 盘上 '+onB+' 个 · 已合 '+goalHi+'/'+levelInfo.goal.count+(onO>0?'（'+(of==='z'?'蒸':'煎')+' '+gt+' 号×'+onO+' 不算）':'');
     } else {
       var mz=maxTierOf('z'), mj=maxTierOf('j');
       var tz=levelInfo.order.family==='z'?levelInfo.goal.tierHi:levelInfo.goal.tierLo;
