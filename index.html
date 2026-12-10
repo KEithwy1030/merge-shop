@@ -41,6 +41,9 @@
   .btnRow{display:flex;gap:8px;margin-top:12px}
   button.act{flex:1;background:#c2571b;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;padding:12px;cursor:pointer}
   button.act.sec{background:#fff3df;color:#4a3226;border:1px solid #d9b98a}
+  .miniRow{display:flex;gap:8px;margin-top:10px}
+  .miniBtn{flex:1;background:#fff3df;border:1px solid #d9b98a;border-radius:10px;font-size:13px;padding:8px 2px;cursor:pointer;color:#4a3226}
+  #streakLine2{margin-top:6px;font-size:13px;color:#8a6a45}
   #toast{margin-top:10px;min-height:20px;font-size:14px;color:#c2571b;text-align:center;font-weight:700}
   #tip{margin-top:4px;font-size:12.5px;color:#8a6a45;text-align:center}
   .view{display:none;flex-direction:column}
@@ -83,6 +86,7 @@
       <button class="act sec" id="shelfBtn" type="button">🗄️ 收藏架</button>
       <button class="act sec" id="boardBtn" type="button">🏆 周榜</button>
     </div>
+    <button class="act sec" id="resumeBtn" type="button" style="margin-top:10px;display:none;flex:none">▶ 继续玩</button>
     <div id="levelGrid"></div>
     <div id="tip">点一关开始玩。第 1 关开局就能合，不用看说明。</div>
   </div>
@@ -92,6 +96,7 @@
     <div id="shopBar">
       <div class="row"><span id="shopName2">街边摊</span><span id="starCount2">⭐ 0 / 180</span></div>
       <div class="bar"><i id="starBar2" style="width:0%"></i></div>
+      <div id="streakLine2">🔥 连签 0 天</div>
     </div>
     <div class="hud">
       <div class="box"><div class="l" id="lvLabel">第 1 关</div><div class="v" id="scoreVal">0</div></div>
@@ -108,8 +113,13 @@
     <div id="boardWrap"><div id="board"></div></div>
     <div id="toast"></div>
     <div class="btnRow">
-      <button class="act sec" id="homeBtn" type="button">首页</button>
+      <button class="act sec" id="homeBtn" type="button">🗺️ 选关</button>
       <button class="act sec" id="restartBtn" type="button">重开</button>
+    </div>
+    <div class="miniRow">
+      <button class="miniBtn" id="dailyBtn2" type="button">📅 每日谜题</button>
+      <button class="miniBtn" id="shelfBtn2" type="button">🗄️ 收藏架</button>
+      <button class="miniBtn" id="boardBtn2" type="button">🏆 周榜</button>
     </div>
     <div id="tip">步数用完没做出来 = 失败，只重开本关，不扣东西。</div>
   </div>
@@ -121,7 +131,7 @@
   <p id="resText"></p>
   <button class="closeBtn" id="resNext" type="button">下一关</button>
   <button class="closeBtn" id="resRetry" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">再玩一次</button>
-  <button class="closeBtn" id="resHome" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">回首页</button>
+  <button class="closeBtn" id="resHome" type="button" style="background:#fff3df;color:#4a3226;border:1px solid #d9b98a">选关</button>
 </div></div>
 <div class="panel" id="shelfPanel"><div class="card">
   <h2>🗄️ 收藏架</h2><p>合并过的货物会进图鉴。集齐一套，永久 +1 步（最多 +3）。</p>
@@ -425,6 +435,10 @@ function render(){
     var n=document.getElementById('shopName'+s), c=document.getElementById('starCount'+s), b=document.getElementById('starBar'+s);
     if(n){ n.textContent=tier.name; c.textContent='⭐ '+st+' / 180'; b.style.width=tier.pct+'%'; }
   });
+  var sl2=document.getElementById('streakLine2');
+  if(sl2) sl2.textContent='🔥 连签 '+save.streak+' 天';
+  var db2=document.getElementById('dailyBtn2');
+  if(db2) db2.textContent=save.dailyDone[todayStr()]?'📅 每日谜题 ✓':'📅 每日谜题';
   document.getElementById('scoreVal').textContent=score;
   document.getElementById('targetVal').textContent=levelInfo?goalText():'—';
   document.getElementById('movesVal').textContent=movesLeft;
@@ -460,6 +474,7 @@ function renderHome(){
     g.appendChild(b);
   }
   document.getElementById('dailyBtn').textContent=save.dailyDone[todayStr()]?'📅 每日谜题 ✓':'📅 每日谜题';
+  document.getElementById('resumeBtn').style.display=(levelInfo&&!over)?'block':'none';
 }
 function renderShelf(){
   var html='';
@@ -526,6 +541,10 @@ document.getElementById('restartBtn').addEventListener('click',function(){
   startLevel(isDaily?0:levelInfo.level,{daily:isDaily});
 });
 document.getElementById('homeBtn').addEventListener('click',function(){ renderHome(); showView('homeView'); });
+document.getElementById('resumeBtn').addEventListener('click',function(){ showView('gameView'); });
+document.getElementById('dailyBtn2').addEventListener('click',function(){ startLevel(0,{daily:true}); });
+document.getElementById('shelfBtn2').addEventListener('click',function(){ renderShelf(); showPanel('shelfPanel'); });
+document.getElementById('boardBtn2').addEventListener('click',function(){ renderBoard(); showPanel('boardPanel'); });
 document.getElementById('dailyBtn').addEventListener('click',function(){ startLevel(0,{daily:true}); });
 document.getElementById('shelfBtn').addEventListener('click',function(){ renderShelf(); showPanel('shelfPanel'); });
 document.getElementById('boardBtn').addEventListener('click',function(){ renderBoard(); showPanel('boardPanel'); });
@@ -544,6 +563,7 @@ window.addEventListener('pagehide',function(){
 document.getElementById('muteBtn').textContent=save.muted?'🔇 已静音':'🔊 声音';
 logEvent('session_start',{first_seen:save.lastDate});
 renderHome();
+startLevel(1); /* 打开就是棋盘：第 1 关直接能玩，选关表收在“选关”按钮后面 */
 
 /* ============ 试玩钩子（不影响玩法）：自动化走真实 drop 路径，读真实棋盘 ============ */
 window.MERGE_SHOP_TEST={
