@@ -12,6 +12,12 @@
   h1{font-size:22px;letter-spacing:1px}
   h1 span{color:#c2571b}
   #muteBtn{background:#fff3df;border:1px solid #d9b98a;border-radius:10px;font-size:14px;padding:7px 10px;cursor:pointer;color:#4a3226}
+  #streetBanner{height:96px;background:url(assets/street-banner.png) center 62%/cover;border:1px solid #d9b98a;border-radius:14px;margin-bottom:2px}
+  #grandma{width:46px;height:46px;border-radius:50%;background:url(assets/grandma-avatar.png) 50% 28%/200% no-repeat;border:2px solid #d9b98a;flex:none}
+  .goalImgs{display:flex;gap:10px;margin-bottom:6px}
+  .goalImg{text-align:center;font-size:11px;color:#8a6a45}
+  .goalImg img{width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid #d9b98a;display:block}
+  .boxImg{width:28px;height:28px;vertical-align:middle;border-radius:8px;object-fit:cover;border:1px solid #d9b98a}
   /* 铺子进度条：星星总数推铺子升级 */
   #shopBar{margin-top:10px;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:9px 11px}
   #shopBar .row{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
@@ -35,6 +41,7 @@
   @keyframes pulse{0%,100%{outline-color:#ffd23f}50%{outline-color:#fff}}
   .cell.ghost{background:rgba(194,87,27,.18)}
   .tile{width:100%;height:100%;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .tile.art{background-color:#f3e3c2;background-size:500% 100%;background-repeat:no-repeat;box-shadow:none}
   .tile .e{font-size:26px;line-height:1}
   .tile .n{font-size:11px;line-height:1.2;margin-top:1px}
   .tile .f{position:absolute;top:2px;right:5px;font-size:10px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 3px}
@@ -72,7 +79,8 @@
 </head>
 <body>
 <div id="app">
-  <header><h1>合合<span>小铺</span></h1><button id="muteBtn" type="button">🔊 声音</button></header>
+  <div id="streetBanner"></div>
+  <header><div style="display:flex;align-items:center;gap:8px"><div id="grandma"></div><h1>合合<span>小铺</span></h1></div><button id="muteBtn" type="button">🔊 声音</button></header>
 
   <!-- 首页 -->
   <div id="homeView" class="view show">
@@ -264,7 +272,7 @@ function maybeBox(){
   else if(roll<0.70) kind='common'; else if(roll<0.95) kind='rare'; else kind='legend';
   if(kind==='common'){ pts=20; } else if(kind==='rare'){ pts=60; save.boxesSinceRare=0; } else { pts=150; save.boxesSinceRare=0; }
   score+=pts; boxesThisGame++;
-  toast(kind==='common'?'🎁 神秘盒：普通 +20 分':kind==='rare'?'🎁 神秘盒：稀有 +60 分':'🎁 神秘盒：传说 +150 分');
+  document.getElementById('toast').innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+(kind==='common'?'神秘盒：普通 +20 分':kind==='rare'?'神秘盒：稀有 +60 分':'神秘盒：传说 +150 分');
   sndBox();
   logEvent('box_open',{kind:kind,pts:pts,boxes_total:save.boxes});
   persist();
@@ -389,7 +397,8 @@ function startLevel(n,opts){
   }
   nextVal=pickNext();
   document.getElementById('lvLabel').textContent=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
-  document.getElementById('orderCard').innerHTML='目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸':'煎')+'</b> 的 <b>'+TIERS[levelInfo.order.minTier-1].n+'</b> 及以上 ×'+levelInfo.order.count+'（完成 +100 分）';
+  var goalImgs=(levelInfo.goal.tierHi===5)?'<div class="goalImgs"><div class="goalImg"><img src="assets/ramen-steamed.png" alt="蒸拉面"><span>蒸拉面</span></div><div class="goalImg"><img src="assets/ramen-fried.png" alt="煎拉面"><span>煎拉面</span></div></div>':'';
+  document.getElementById('orderCard').innerHTML=goalImgs+'目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸':'煎')+'</b> 的 <b>'+TIERS[levelInfo.order.minTier-1].n+'</b> 及以上 ×'+levelInfo.order.count+'（完成 +100 分）';
   setFamily('z');
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:'both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo,moves:movesLeft,bonus_steps:bonusSteps()});
   showView('gameView'); render(); toast('');
@@ -419,6 +428,7 @@ function setFamily(f){
   family=f;
   document.getElementById('famZ').classList.toggle('on',f==='z');
   document.getElementById('famJ').classList.toggle('on',f==='j');
+  render();
 }
 
 /* ============ 渲染 ============ */
@@ -443,14 +453,28 @@ function render(){
   document.getElementById('targetVal').textContent=levelInfo?goalText():'—';
   document.getElementById('movesVal').textContent=movesLeft;
   var nt=document.getElementById('nextTile');
-  nt.textContent=TIERS[nextVal-1].e; nt.style.background=TIERS[nextVal-1].c;
+  if(nextVal<=5){
+    nt.textContent='';
+    nt.style.backgroundImage='url(assets/tiles-'+(family==='z'?'steamed':'fried')+'.png)';
+    nt.style.backgroundSize='500% 100%';
+    nt.style.backgroundPosition=((nextVal-1)*25)+'% 0';
+    nt.style.backgroundRepeat='no-repeat';
+    nt.style.backgroundColor='#f3e3c2';
+  } else {
+    nt.style.backgroundImage='none';
+    nt.textContent=TIERS[nextVal-1].e; nt.style.background=TIERS[nextVal-1].c;
+  }
   var cells=boardEl.children;
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
     var cell=cells[r*COLS+c], t=grid[r][c];
     cell.className='cell';
     if(hoverCol===c&&!over) cell.classList.add('hot');
     if(!t){ cell.innerHTML=''; continue; }
-    cell.innerHTML='<div class="tile" style="background:'+TIERS[t.v-1].c+'"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="e">'+TIERS[t.v-1].e+'</span><span class="n">'+TIERS[t.v-1].n+'</span></div>';
+    if(t.v<=5){
+      cell.innerHTML='<div class="tile art" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span></div>';
+    } else {
+      cell.innerHTML='<div class="tile" style="background:'+TIERS[t.v-1].c+'"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="e">'+TIERS[t.v-1].e+'</span><span class="n">'+TIERS[t.v-1].n+'</span></div>';
+    }
   }
   /* 幽灵预览：下一块落在哪 */
   if(hoverCol>=0&&!over){
