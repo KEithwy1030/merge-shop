@@ -8,6 +8,11 @@
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   body{background:#f7ead3;color:#4a3226;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;justify-content:center;overscroll-behavior:none}
   #app{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;padding:8px 12px 16px}
+  /* 对局页按视口定高：棋盘区 flex 伸缩，字再大、屏再矮棋盘也完整在第一屏 */
+  #app.inGame{height:100dvh;padding-bottom:8px;overflow:hidden}
+  #app.inGame #streakLine2{display:none}
+  #app.inGame #tip{display:none}
+  #gameView{flex:1;min-height:0}
   #app.inGame #streetBanner{display:none}
   header{display:flex;align-items:center;justify-content:space-between}
   h1{font-size:22px;letter-spacing:1px}
@@ -19,7 +24,7 @@
   #grandma{width:46px;height:46px;border-radius:50%;background:url(assets/grandma-avatar.png) 50% 28%/200% no-repeat;border:2px solid #d9b98a;flex:none}
   .goalImgs{display:flex;gap:10px;margin-bottom:6px}
   .goalImg{text-align:center;font-size:11px;color:#8a6a45}
-  .goalImg img{width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid #d9b98a;display:block}
+  .goalImg img{width:28px;height:28px;border-radius:10px;object-fit:cover;border:1px solid #d9b98a;display:block}
   .boxImg{width:28px;height:28px;vertical-align:middle;border-radius:8px;object-fit:cover;border:1px solid #d9b98a}
   /* 铺子进度条：星星总数推铺子升级 */
   #shopBar{margin-top:8px;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:7px 10px}
@@ -38,21 +43,21 @@
   #famRow .lab{font-size:14px;color:#8a6a45}
   .famBtn{flex:1;padding:8px;border-radius:12px;border:1px solid #d9b98a;background:#fff3df;font-size:16px;font-weight:700;cursor:pointer;color:#4a3226}
   .famBtn.on{background:#c2571b;border-color:#c2571b;color:#fff}
-  #boardWrap{position:relative;margin:8px auto 0;width:100%;max-width:300px}
-  #board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;background:#e8cfa5;border:1px solid #d9b98a;border-radius:16px;padding:7px;aspect-ratio:5/6;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  #boardWrap{position:relative;flex:1 1 auto;min-height:0;display:flex;justify-content:center;margin:8px auto 0;width:100%}
+  #board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;background:#e8cfa5;border:1px solid #d9b98a;border-radius:16px;padding:7px;height:100%;max-height:100%;width:auto;max-width:300px;aspect-ratio:5/6;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
   .cell{border-radius:12px;background:#f3e3c2;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .cell:active{transform:scale(.94)}
   #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
-  .pt{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:burst .5s ease-out forwards}
+  .pt{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:burst .9s ease-out forwards}
   @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
-  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp .8s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
+  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp 1.2s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
   @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1.15)}}
   @keyframes land{0%{transform:scale(1.18,.78)}60%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
   @keyframes mergePop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
   @keyframes tileFlash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
   .tile.land{animation:land .28s ease-out}
-  .tile.mergePop{animation:mergePop .25s ease-out}
-  .tile.flash{animation:tileFlash .18s ease-out}
+  .tile.mergePop{animation:mergePop .3s ease-out}
+  .tile.flash{animation:tileFlash .3s ease-out}
   .cell.hot{outline:3px solid #ffd23f;animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{outline-color:#ffd23f}50%{outline-color:#fff}}
   .cell.ghost{background:rgba(194,87,27,.18)}
@@ -89,7 +94,7 @@
   .board-list{margin:8px 0;font-size:14px;line-height:1.9}
   .closeBtn{margin-top:12px;width:100%;background:#c2571b;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;padding:11px;cursor:pointer}
   #nextRow{display:flex;align-items:center;gap:10px;margin-top:6px}
-  #nextTile{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;flex:none}
+  #nextTile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex:none}
   #nextTxt{font-size:14px;color:#8a6a45}
 </style>
 </head>
@@ -364,12 +369,12 @@ function spawnMergeFx(fx,r,c,big){
     s.style.setProperty('--dy',Math.sin(ang)*dist+'px');
     s.style.background=colors[i%colors.length];
     fxEl.appendChild(s);
-    (function(el){ setTimeout(function(){ el.remove(); },550); })(s);
+    (function(el){ setTimeout(function(){ el.remove(); },950); })(s);
   }
   var fs=document.createElement('span'); fs.className='floatScore';
   fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+fx.gained;
   fxEl.appendChild(fs);
-  setTimeout(function(){ fs.remove(); },850);
+  setTimeout(function(){ fs.remove(); },1250);
 }
 function checkEnd(){
   if(goalDone){ endLevel(); return true; }
@@ -535,16 +540,21 @@ function maxTierOf(fam){
 }
 function updateScore(){
   var el=document.getElementById('scoreVal');
-  if(shownScore===score){ el.textContent=score; return; }
+  /* 从当前显示的数字接着数，不从旧的 shownScore 重数——
+     之前每次 render 都取消动画、从旧值重播，连续合并时分数看着像卡住不动 */
+  var shown=parseInt(el.textContent,10); if(isNaN(shown)) shown=shownScore;
+  if(shown===score){ el.textContent=score; shownScore=score; return; }
   if(scoreAnim) cancelAnimationFrame(scoreAnim);
-  var from=shownScore, t0=performance.now();
+  var from=shown, t0=performance.now();
   var step=function(t){
-    var p=Math.min(1,(t-t0)/300);
+    var p=Math.min(1,(t-t0)/200);
     var v=Math.round(from+(score-from)*(1-Math.pow(1-p,3)));
     el.textContent=v;
     if(p<1) scoreAnim=requestAnimationFrame(step); else { shownScore=score; scoreAnim=null; }
   };
   scoreAnim=requestAnimationFrame(step);
+  /* 兜底：rAF 被节流时 400ms 后直接写死最终值，分数永不卡在旧数 */
+  setTimeout(function(){ if(shownScore!==score){ if(scoreAnim) cancelAnimationFrame(scoreAnim); scoreAnim=null; el.textContent=score; shownScore=score; } },400);
 }
 function render(){
   var st=totalStars(), tier=shopTier(st);
@@ -668,12 +678,15 @@ function showPanel(id){ document.getElementById(id).classList.add('show'); }
 function hidePanel(id){ document.getElementById(id).classList.remove('show'); }
 boardEl.addEventListener('pointerdown',function(e){
   e.preventDefault();
+  hoverCol=-1; /* 点按就清掉悬停高亮，触屏上不留棕色幽灵格 */
   var cell=e.target.closest('.cell'); if(!cell) return;
   var i=+cell.dataset.i, col=i%COLS;
   drop(col);
 });
 boardEl.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 boardEl.addEventListener('mousemove',function(e){
+  /* 只有真鼠标才有悬停高亮：触屏点按会合成出 mousemove，不拦就会留一块棕色幽灵格 */
+  if(!window.matchMedia('(hover:hover)').matches) return;
   var cell=e.target.closest('.cell'); if(!cell) return;
   hoverCol=(+cell.dataset.i)%COLS; render();
 });
