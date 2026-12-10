@@ -684,8 +684,11 @@ function startLevel(n,opts){
   family='z';
   movesLeft=levelInfo.moves+(isDaily?0:extraSteps());
   startTime=Date.now();
-  /* 开局多铺几个方块，别让棋盘空着：底两行 9 块，含一对 1 号蒸，开局直接合掉（见末尾 resolveMerges） */
-  var starter=[[5,0,1,'z'],[5,1,1,'z'],[5,2,2,'j'],[5,3,1,'j'],[5,4,2,'z'],[4,0,2,'z'],[4,1,1,'j'],[4,2,1,'z'],[4,3,2,'j']];
+  /* 开局多铺几个方块，别让棋盘空着：底两行 8 块，正交相邻没有一对同号同配方——
+     开局就是干净的 0 分、订单 0/2，第一眼不像别人的残局。第一落：下一块是蒸 1，
+     落第 2 列正好贴上底行蒸 1（[5,1]），立刻合出蒸 2；新 2 号蒸四周没有 2 号蒸，
+     合完不连锁（+20 分、订单 1/2）。 */
+  var starter=[[5,0,1,'j'],[5,1,1,'z'],[5,2,1,'j'],[5,3,2,'j'],[5,4,1,'z'],[4,0,2,'j'],[4,2,2,'z'],[4,3,1,'z']];
   starter.forEach(function(s){ grid[s[0]][s[1]]={v:s[2],f:s[3],id:'st'+s[0]+s[1],lucky:false}; });
   /* 幸运砖：本关随机藏一格空位（看不见），合到它 +50 分 */
   var empties=[];
@@ -700,9 +703,8 @@ function startLevel(n,opts){
   setFamily('z');
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:levelInfo.goal.kind==='tiles'?('tiles '+levelInfo.goal.family+levelInfo.goal.tier+'x'+levelInfo.goal.count):('both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo),moves:movesLeft,bonus_steps:extraSteps()});
   showView('gameView'); render();
-  /* 开局那对 1 号蒸直接合掉：开局棋盘上摆着一对相邻同号块却不合，
-     第一眼看着像卡住了。合掉就是第一手，本来第一落也一定会合它
-     （实测第一落连锁合出蒸 3：1+1=2 再 2+2=3，分数和订单进度与第一落时一致）。 */
+  /* 开局兜底扫一遍：新开局本应没有能合的组，扫到也没有分、没有订单进度。
+     留着这行是防以后改开局布局时又摆出对子。 */
   resolveMerges();
   toast('');
 }
