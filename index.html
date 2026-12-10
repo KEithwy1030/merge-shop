@@ -69,19 +69,21 @@
   /* 合出块的金圈：静态描边，不跑动画，留到下一手落子再消（见 JS ringOn）。
      必须写 .tile.art.goldRing：.tile.art 自带 box-shadow:none，同权重后定义会盖掉它 */
   .tile.art.goldRing{box-shadow:0 0 0 4px #ffd23f,0 0 20px 8px rgba(255,210,63,.85),inset 0 -3px 0 rgba(0,0,0,.18)}
-  /* 整板白闪：盖住棋盘的半透明白层，0.4 秒后开始褪（JS 控透明度，0.8 秒褪完） */
+  /* 整板白闪：盖住棋盘的半透明白层，0.6 秒后开始褪（JS 控透明度，1.2 秒褪完） */
   #whiteFlash{position:absolute;pointer-events:none;z-index:4;border-radius:16px;background:rgba(255,255,255,.5);opacity:0}
-  /* 大合成庆祝：扩散金环 + 大字分数，各 1 秒 */
-  .bigRing{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border:4px solid #ffd23f;border-radius:50%;pointer-events:none;animation:ringExpand 1s ease-out forwards;box-shadow:0 0 18px 4px rgba(255,210,63,.7)}
+  /* 大合成庆祝：扩散金环 + 大字分数，各 1.5 秒——晚截图（1 秒后）还看得见 */
+  .bigRing{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border:4px solid #ffd23f;border-radius:50%;pointer-events:none;animation:ringExpand 1.5s ease-out forwards;box-shadow:0 0 18px 4px rgba(255,210,63,.7)}
   @keyframes ringExpand{0%{opacity:1;transform:scale(.4)}70%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
-  .bigScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#d9930d;font-size:34px;pointer-events:none;animation:bigScoreUp 1s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 16px #ffd23f;white-space:nowrap}
+  .bigScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#d9930d;font-size:34px;pointer-events:none;animation:bigScoreUp 1.5s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 16px #ffd23f;white-space:nowrap}
   @keyframes bigScoreUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}80%{opacity:1;transform:translate(-50%,-26px) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1)}}
   .cell.mergeable{outline:3px solid #3fa66a;outline-offset:-1px;animation:mgPulse 1.2s infinite}
-  @keyframes mgPulse{0%,100%{outline-color:#3fa66a}50%{outline-color:#ffd23f}}
+  @keyframes mgPulse{0%,100%{outline-color:#3fa66a}50%{outline-color:#7ed491}}
+  /* 可合提示只在绿色里脉动，绝不闪金色——棋盘上的金色只能是最新一次合成的金圈，
+     不然满盘金灿灿，分不清哪个是最新合出的 */
   @keyframes boxPop{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
   #boxImg{animation:boxPop .6s ease-out}
   .shopNote{font-size:11px;color:#8a6a45;margin-top:2px}
-  /* 点按列高亮：整列亮 350ms，手指/鼠标按在哪列一目了然 */
+  /* 点按列高亮：整列亮着，直到下一手落子才换——晚截图也看得见点了哪列 */
   .cell.tap{background:#ffe9b0;outline:3px solid #e8a33d;outline-offset:-1px}
   .cell.hot{outline:3px solid #ffd23f;animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{outline-color:#ffd23f}50%{outline-color:#fff}}
@@ -129,6 +131,9 @@
   #nextTxt{font-size:14px;color:#8a6a45}
   #nextTile2{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex:none;position:relative;opacity:.92}
   #nextTile2 .tnum{left:3px;bottom:1px;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
+  /* 下一块/再下个预览里的配方小标签：只看数字分不清蒸煎，角标必须带字 */
+  #nextTile .f{position:absolute;top:1px;right:3px;font-size:9px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 3px;color:#fff;font-weight:800}
+  #nextTile2 .f{position:absolute;top:0;right:2px;font-size:8px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 2px;color:#fff;font-weight:800}
   .nextLab{font-size:12px;color:#8a6a45;flex:none}
 </style>
 </head>
@@ -427,12 +432,24 @@ function maybeBox(){
   }
   boxesThisGame++;
   document.getElementById('toast').innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+msg;
-  /* 开盒弹奖励横幅：写清开出什么 */
+  /* 开盒弹窗晚 1.5 秒再出：别盖住合出 5 号的庆祝瞬间（金环+大字约 1.5 秒）。
+     若这 1.5 秒内本关结束了（结算面板已出），等结算面板关了再出，不叠在结算上；
+     奖励本身（分数/步数/上盘块）已在上面发了，只晚说一声。 */
   var kindName=kind==='common'?'普通神秘盒':kind==='rare'?'稀有神秘盒':'传说神秘盒';
-  document.getElementById('boxTitle').textContent='🎁 '+kindName;
-  document.getElementById('boxTitle').style.color=kind==='legend'?'#c2571b':'#4a3226';
-  document.getElementById('boxText').textContent=msg.replace(/^神秘盒：/,'');
-  showPanel('boxPanel');
+  var boxTitle='🎁 '+kindName, boxText=msg.replace(/^神秘盒：/,''),
+      boxColor=kind==='legend'?'#c2571b':'#4a3226';
+  (function showBoxLater(tries){
+    setTimeout(function(){
+      if(document.getElementById('resultPanel').classList.contains('show')){
+        if(tries<15) showBoxLater(tries+1);
+        return;
+      }
+      document.getElementById('boxTitle').textContent=boxTitle;
+      document.getElementById('boxTitle').style.color=boxColor;
+      document.getElementById('boxText').textContent=boxText;
+      showPanel('boxPanel');
+    }, tries===0?1500:800);
+  })(0);
   sndBox();
   logEvent('box_open',{kind:kind,reward:reward,boxes_total:save.boxes});
   persist();
@@ -519,27 +536,27 @@ function spawnMergeFx(fx,r,c,big,totalGained,orderJust){
   /* 棋盘闪一下白光：0.3 秒、柔一点，别把合出的块也洗白看不见 */
   boardEl.classList.remove('flash'); void boardEl.offsetWidth; boardEl.classList.add('flash');
   setTimeout(function(){ boardEl.classList.remove('flash'); },520);
-  /* 整板白闪：半透明白层盖住棋盘，0.4 秒后开始褪（0.8 秒褪完），800ms 时还在 */
+  /* 整板白闪：半透明白层盖住棋盘，0.6 秒后开始褪（1.2 秒褪完），1500ms 时还在 */
   var wf=document.getElementById('whiteFlash');
   if(wf){
     wf.style.left=boardEl.offsetLeft+'px'; wf.style.top=boardEl.offsetTop+'px';
     wf.style.width=boardEl.offsetWidth+'px'; wf.style.height=boardEl.offsetHeight+'px';
     wf.style.transition='none'; wf.style.opacity='1';
     void wf.offsetWidth;
-    wf.style.transition='opacity .8s ease-out';
-    setTimeout(function(){ wf.style.opacity='0'; },400);
+    wf.style.transition='opacity 1.2s ease-out';
+    setTimeout(function(){ wf.style.opacity='0'; },600);
   }
   var gainText='+'+(typeof totalGained==='number'?totalGained:fx.gained);
   if(fx.newVal>=5){
-    /* 大合成单独庆祝：扩散金环 + 大字分数，各 1 秒；不走普通飘字 */
+    /* 大合成单独庆祝：扩散金环 + 大字分数，各 1.5 秒；不走普通飘字 */
     var br=document.createElement('span'); br.className='bigRing';
     br.style.left=cx+'px'; br.style.top=cy+'px';
     fxEl.appendChild(br);
-    setTimeout(function(){ br.remove(); },1050);
+    setTimeout(function(){ br.remove(); },1550);
     var bs=document.createElement('span'); bs.className='bigScore';
     bs.style.left=cx+'px'; bs.style.top=(cy-30)+'px'; bs.textContent=gainText;
     fxEl.appendChild(bs);
-    setTimeout(function(){ bs.remove(); },1050);
+    setTimeout(function(){ bs.remove(); },1550);
   } else {
     var fs=document.createElement('span'); fs.className='floatScore';
     fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent=gainText;
@@ -716,7 +733,7 @@ function clearTapSoon(col,ms){
 function drop(col){
   if(over) return;
   /* 点按立刻亮整列，不等落子；满列也亮，点偏了马上看得见。
-     高亮留到块落定再灭（finish 里按 tapSeq 清），不只亮 350ms */
+     高亮留到下一手落子才换，不只亮 350ms——晚截图也看得见点了哪列 */
   tapCol=col; tapSeq++;
   if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
   render();
@@ -750,11 +767,8 @@ function drop(col){
       if(!over){
         nextVal=nextVal2; nextVal2=pickNext(dropCount+1); render();
         locked=false;
-        /* 高亮留到落定：没合成的等落块动画走完（约 300ms），合成了的等弹跳走完（约 700ms） */
-        var tc=col, seq=tapSeq;
-        var delay=lastDropMerged?500:120;
-        if(tapTimer) clearTimeout(tapTimer);
-        tapTimer=setTimeout(function(){ if(tapSeq===seq&&tapCol===tc) tapCol=-1; tapTimer=null; render(); },delay);
+        /* 列高亮不清：留到下一手 drop() 换成新列；这里清了，晚截图（1 秒后）
+           就看不见点了哪列。满列/队列满了那种没落子的手仍走 clearTapSoon 350ms 清。 */
         checkEnd();
         if(pendingCols.length){ drop(pendingCols.shift()); }
       } else { locked=false; }
@@ -812,7 +826,7 @@ function updateScore(){
 function paintNext(el,val){
   if(!el) return;
   if(val<=5){
-    el.innerHTML='<span class="tnum">'+val+'</span>';
+    el.innerHTML='<span class="f">'+(family==='z'?'蒸':'煎')+'</span><span class="tnum">'+val+'</span>';
     el.style.backgroundImage='url(assets/tiles-'+(family==='z'?'steamed':'fried')+'.png)';
     el.style.backgroundSize='500% 100%';
     el.style.backgroundPosition=((val-1)*25)+'% 0';
@@ -820,7 +834,7 @@ function paintNext(el,val){
     el.style.backgroundColor='#f3e3c2';
   } else {
     el.style.backgroundImage='none';
-    el.innerHTML=TIERS[val-1].e+'<span class="tnum">'+val+'</span>'; el.style.background=TIERS[val-1].c;
+    el.innerHTML=TIERS[val-1].e+'<span class="f">'+(family==='z'?'蒸':'煎')+'</span><span class="tnum">'+val+'</span>'; el.style.background=TIERS[val-1].c;
   }
 }
 function render(){
