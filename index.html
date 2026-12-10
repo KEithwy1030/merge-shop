@@ -83,10 +83,10 @@
   @keyframes boxPop{0%{transform:scale(.4) rotate(-10deg);opacity:0}60%{transform:scale(1.15) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}
   #boxImg{animation:boxPop .6s ease-out}
   .shopNote{font-size:11px;color:#8a6a45;margin-top:2px}
-  /* 点按列高亮：整列亮着，直到下一手落子才换——晚截图也看得见点了哪列 */
-  .cell.tap{background:#ffe9b0;outline:3px solid #e8a33d;outline-offset:-1px}
-  .cell.hot{outline:3px solid #ffd23f;animation:pulse 1s infinite}
-  @keyframes pulse{0%,100%{outline-color:#ffd23f}50%{outline-color:#fff}}
+  /* 列高亮：悬停只给浅灰细线；点中是深橙粗边+深底，两者一眼分得清。
+     .tap 写在 .hot 后面：同一格两个类都中时，点中的赢。 */
+  .cell.hot{outline:1.5px solid #cbb98f;outline-offset:-1px}
+  .cell.tap{background:#ffd98a;outline:4px solid #c2571b;outline-offset:-1px}
   .cell.ghost{background:rgba(194,87,27,.18)}
   .tile{width:100%;height:100%;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
   .tile.art{background-color:#f3e3c2;background-size:500% 100%;background-repeat:no-repeat;box-shadow:none}
@@ -106,6 +106,8 @@
   .miniBtn{flex:1;background:#fff3df;border:1px solid #d9b98a;border-radius:10px;font-size:13px;padding:8px 2px;cursor:pointer;color:#4a3226}
   #streakLine2{margin-top:6px;font-size:13px;color:#8a6a45}
   #toast{margin-top:10px;min-height:20px;font-size:14px;color:#c2571b;text-align:center;font-weight:700}
+  /* 神秘盒小横幅：只在棋盘下方出现，不挡棋盘，点一下收起 */
+  #boxBanner{display:none;margin-top:6px;background:#fff3df;border:1px solid #e8a33d;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;color:#c2571b;text-align:center;cursor:pointer}
   #tip{margin-top:4px;font-size:12.5px;color:#8a6a45;text-align:center}
   .view{display:none;flex-direction:column}
   .view.show{display:flex}
@@ -131,9 +133,10 @@
   #nextTxt{font-size:14px;color:#8a6a45}
   #nextTile2{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex:none;position:relative;opacity:.92}
   #nextTile2 .tnum{left:3px;bottom:1px;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
-  /* 下一块/再下个预览里的配方小标签：只看数字分不清蒸煎，角标必须带字 */
-  #nextTile .f{position:absolute;top:1px;right:3px;font-size:9px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 3px;color:#fff;font-weight:800}
-  #nextTile2 .f{position:absolute;top:0;right:2px;font-size:8px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 2px;color:#fff;font-weight:800}
+  /* 下一块/再下个预览里的配方标签：两处同一个“蒸/煎”字章，放大到一眼看清 */
+  #nextTile .f,#nextTile2 .f{position:absolute;font-weight:800;color:#fff;background:rgba(194,87,27,.92);border-radius:7px;padding:0 4px;line-height:1.4}
+  #nextTile .f{top:1px;right:3px;font-size:13px}
+  #nextTile2 .f{top:0;right:2px;font-size:11px}
   .nextLab{font-size:12px;color:#8a6a45;flex:none}
 </style>
 </head>
@@ -184,6 +187,7 @@
     <div id="nextRow"><div id="nextTile">1</div><span class="nextLab">再下个</span><div id="nextTile2"></div><div id="nextTxt">点一列，方块掉下去；相同连在一起就合成升级。</div></div>
     <div id="boardWrap"><div id="board"></div><div id="fx"></div><div id="whiteFlash"></div></div>
     <div id="toast"></div>
+    <div id="boxBanner"></div>
     <div class="btnRow">
       <button class="act sec" id="homeBtn" type="button">🗺️ 选关</button>
       <button class="act sec" id="undoBtn" type="button">↩ 撤销</button>
@@ -371,6 +375,7 @@ function sndButton(){ sfx('button'); }
 /* ============ 对局状态 ============ */
 var grid,score,movesLeft,merges,over,locked,nextVal,nextVal2,family,levelInfo,isDaily,startTime,seededRand;
 var lastResult=null;
+var endSeq=0; /* 过关面板延迟弹出的序号：重开新局或回选关，旧回调就作废 */
 var orderDone,orderGot,goalHi,goalLo,goalDone,luckyCell,boxesThisGame,firstMergeDone,dropCount;
 var hoverCol=-1;
 var tapCol=-1, tapTimer=null, tapSeq=0; /* 点按列高亮：留到块落定再灭，见 drop/finish */
@@ -432,24 +437,11 @@ function maybeBox(){
   }
   boxesThisGame++;
   document.getElementById('toast').innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+msg;
-  /* 开盒弹窗晚 1.5 秒再出：别盖住合出 5 号的庆祝瞬间（金环+大字约 1.5 秒）。
-     若这 1.5 秒内本关结束了（结算面板已出），等结算面板关了再出，不叠在结算上；
-     奖励本身（分数/步数/上盘块）已在上面发了，只晚说一声。 */
-  var kindName=kind==='common'?'普通神秘盒':kind==='rare'?'稀有神秘盒':'传说神秘盒';
-  var boxTitle='🎁 '+kindName, boxText=msg.replace(/^神秘盒：/,''),
-      boxColor=kind==='legend'?'#c2571b':'#4a3226';
-  (function showBoxLater(tries){
-    setTimeout(function(){
-      if(document.getElementById('resultPanel').classList.contains('show')){
-        if(tries<15) showBoxLater(tries+1);
-        return;
-      }
-      document.getElementById('boxTitle').textContent=boxTitle;
-      document.getElementById('boxTitle').style.color=boxColor;
-      document.getElementById('boxText').textContent=boxText;
-      showPanel('boxPanel');
-    }, tries===0?1500:800);
-  })(0);
+  /* 开盒不弹模态框：中途弹会挡住棋盘，正想落子时跳出来最打断人。
+     改成棋盘下方小横幅（不挡棋盘，点一下收起）；奖励本身（分数/步数/上盘块）
+     已在上面发了，这里只晚说一声，不再弹窗。 */
+  var bb=document.getElementById('boxBanner');
+  if(bb){ bb.innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+msg+' <span style="opacity:.55">×</span>'; bb.style.display='block'; }
   sndBox();
   logEvent('box_open',{kind:kind,reward:reward,boxes_total:save.boxes});
   persist();
@@ -662,7 +654,14 @@ function endLevel(){
   document.getElementById('resNext').style.display=(won&&!isDaily&&levelInfo.level<60)?'block':'none';
   document.getElementById('resShare').style.display='block'; /* 失败也能分享成绩卡 */
   document.getElementById('resRetry').style.display='block';
-  document.getElementById('resultPanel').classList.add('show');
+  /* 结算面板晚 1.5 秒再出：合出最后一个 5 号的庆祝（金环+大字约 1.5 秒）先播完，
+     别一合出就盖住棋盘。seq 护着：这 1.5 秒内重开或回选关，旧回调不弹。 */
+  var mySeq=++endSeq;
+  setTimeout(function(){
+    if(mySeq!==endSeq||!over) return;
+    if(!document.getElementById('gameView').classList.contains('show')) return;
+    document.getElementById('resultPanel').classList.add('show');
+  },1500);
   renderHome();
 }
 function startLevel(n,opts){
@@ -680,11 +679,12 @@ function startLevel(n,opts){
   hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; ringOn=false; lastDropMerged=false; shownScore=0; cellKeys=[];
   tapCol=-1; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
   document.getElementById('fx').innerHTML=''; /* 上一局的粒子飘字清掉，不带进新局 */
+  var bb=document.getElementById('boxBanner'); if(bb) bb.style.display='none'; /* 上一局的盒子横幅清掉 */
   orderDone=false; orderGot=0; goalHi=0; goalLo=0; goalDone=false; boxesThisGame=0; firstMergeDone=false;
   family='z';
   movesLeft=levelInfo.moves+(isDaily?0:extraSteps());
   startTime=Date.now();
-  /* 开局多铺几个方块，别让棋盘空着：底两行 9 块，含一对能直接合的 1 号蒸 */
+  /* 开局多铺几个方块，别让棋盘空着：底两行 9 块，含一对 1 号蒸，开局直接合掉（见末尾 resolveMerges） */
   var starter=[[5,0,1,'z'],[5,1,1,'z'],[5,2,2,'j'],[5,3,1,'j'],[5,4,2,'z'],[4,0,2,'z'],[4,1,1,'j'],[4,2,1,'z'],[4,3,2,'j']];
   starter.forEach(function(s){ grid[s[0]][s[1]]={v:s[2],f:s[3],id:'st'+s[0]+s[1],lucky:false}; });
   /* 幸运砖：本关随机藏一格空位（看不见），合到它 +50 分 */
@@ -699,7 +699,12 @@ function startLevel(n,opts){
   document.getElementById('orderCard').innerHTML=goalImgs+'目标：'+goalDesc()+'。订单：合出 <b>'+(levelInfo.order.family==='z'?'蒸拉面':'煎拉面')+'</b> ×'+levelInfo.order.count+'（'+levelInfo.order.minTier+' 号及以上；完成 +100 分）<div style="margin-top:2px;color:#8a6a45">相同数字才能合，连在一起就升级。落块后同类块会自动连锁合。</div><div id="orderProg"></div>';
   setFamily('z');
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:levelInfo.goal.kind==='tiles'?('tiles '+levelInfo.goal.family+levelInfo.goal.tier+'x'+levelInfo.goal.count):('both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo),moves:movesLeft,bonus_steps:extraSteps()});
-  showView('gameView'); render(); toast('');
+  showView('gameView'); render();
+  /* 开局那对 1 号蒸直接合掉：开局棋盘上摆着一对相邻同号块却不合，
+     第一眼看着像卡住了。合掉就是第一手，本来第一落也一定会合它
+     （实测第一落连锁合出蒸 3：1+1=2 再 2+2=3，分数和订单进度与第一落时一致）。 */
+  resolveMerges();
+  toast('');
 }
 function snap(){
   return {grid:grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});}),
@@ -1016,6 +1021,7 @@ document.getElementById('cardDl').addEventListener('click',function(){
 });
 document.getElementById('cardClose').addEventListener('click',function(){ hidePanel('cardPanel'); });
 document.getElementById('boxClose').addEventListener('click',function(){ hidePanel('boxPanel'); });
+document.getElementById('boxBanner').addEventListener('click',function(){ this.style.display='none'; });
 document.getElementById('resRetry').addEventListener('click',function(){ hidePanel('resultPanel'); startLevel(isDaily?0:levelInfo.level,{daily:isDaily}); });
 document.getElementById('resHome').addEventListener('click',function(){ hidePanel('resultPanel'); renderHome(); showView('homeView'); });
 document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click',function(){ hidePanel(b.dataset.close); }); });
