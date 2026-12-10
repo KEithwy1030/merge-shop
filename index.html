@@ -6,37 +6,53 @@
 <title>合合小铺 Merge Shop</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#f7ead3;color:#4a3226;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;justify-content:center}
-  #app{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;padding:12px 14px 20px}
+  body{background:#f7ead3;color:#4a3226;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;justify-content:center;overscroll-behavior:none}
+  #app{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;padding:8px 12px 16px}
+  #app.inGame #streetBanner{display:none}
   header{display:flex;align-items:center;justify-content:space-between}
   h1{font-size:22px;letter-spacing:1px}
   h1 span{color:#c2571b}
+  button{min-height:44px}
+  button:active{transform:scale(.96)}
   #muteBtn{background:#fff3df;border:1px solid #d9b98a;border-radius:10px;font-size:14px;padding:7px 10px;cursor:pointer;color:#4a3226}
-  #streetBanner{height:96px;background:url(assets/street-banner.png) center 62%/cover;border:1px solid #d9b98a;border-radius:14px;margin-bottom:2px}
+  #streetBanner{height:64px;background:url(assets/street-banner.png) center 62%/cover;border:1px solid #d9b98a;border-radius:14px;margin-bottom:2px}
   #grandma{width:46px;height:46px;border-radius:50%;background:url(assets/grandma-avatar.png) 50% 28%/200% no-repeat;border:2px solid #d9b98a;flex:none}
   .goalImgs{display:flex;gap:10px;margin-bottom:6px}
   .goalImg{text-align:center;font-size:11px;color:#8a6a45}
-  .goalImg img{width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid #d9b98a;display:block}
+  .goalImg img{width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid #d9b98a;display:block}
   .boxImg{width:28px;height:28px;vertical-align:middle;border-radius:8px;object-fit:cover;border:1px solid #d9b98a}
   /* 铺子进度条：星星总数推铺子升级 */
-  #shopBar{margin-top:10px;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:9px 11px}
+  #shopBar{margin-top:8px;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:7px 10px}
   #shopBar .row{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
   #shopBar .bar{height:10px;background:#ecd9b8;border-radius:6px;margin-top:6px;overflow:hidden}
   #shopBar .bar i{display:block;height:100%;background:linear-gradient(90deg,#e8a33d,#c2571b);border-radius:6px}
-  #streakLine{margin-top:6px;font-size:13px;color:#8a6a45}
-  .hud{display:flex;gap:8px;margin-top:10px}
-  .box{flex:1;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:7px 9px;text-align:center}
+  #streakLine{margin-top:4px;font-size:13px;color:#8a6a45}
+  .hud{display:flex;gap:8px;margin-top:8px}
+  .box{flex:1;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:5px 8px;text-align:center}
   .box .l{font-size:11px;color:#8a6a45}
-  .box .v{font-size:20px;font-weight:800;line-height:1.2}
-  #orderCard{margin-top:10px;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:8px 11px;font-size:14px}
+  .box .v{font-size:18px;font-weight:800;line-height:1.2}
+  #orderCard{margin-top:8px;background:#fff3df;border:1px solid #d9b98a;border-radius:12px;padding:6px 10px;font-size:13.5px}
+  #goalProg{font-size:12.5px;color:#8a6a45;margin-top:3px}
   #orderCard b{color:#c2571b}
-  #famRow{display:flex;gap:8px;margin-top:10px;align-items:center}
+  #famRow{display:flex;gap:8px;margin-top:8px;align-items:center}
   #famRow .lab{font-size:14px;color:#8a6a45}
-  .famBtn{flex:1;padding:9px;border-radius:12px;border:1px solid #d9b98a;background:#fff3df;font-size:16px;font-weight:700;cursor:pointer;color:#4a3226}
+  .famBtn{flex:1;padding:8px;border-radius:12px;border:1px solid #d9b98a;background:#fff3df;font-size:16px;font-weight:700;cursor:pointer;color:#4a3226}
   .famBtn.on{background:#c2571b;border-color:#c2571b;color:#fff}
-  #boardWrap{position:relative;margin-top:10px}
-  #board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:6px;background:#e8cfa5;border:1px solid #d9b98a;border-radius:16px;padding:8px;aspect-ratio:5/6;touch-action:manipulation}
-  .cell{border-radius:12px;background:#f3e3c2;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+  #boardWrap{position:relative;margin:8px auto 0;width:100%;max-width:300px}
+  #board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:5px;background:#e8cfa5;border:1px solid #d9b98a;border-radius:16px;padding:7px;aspect-ratio:5/6;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  .cell{border-radius:12px;background:#f3e3c2;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .cell:active{transform:scale(.94)}
+  #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
+  .pt{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:burst .5s ease-out forwards}
+  @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
+  .floatScore{position:absolute;transform:translate(-50%,0);font-weight:800;color:#c2571b;font-size:16px;pointer-events:none;animation:floatUp .8s ease-out forwards;text-shadow:0 1px 0 #fff;white-space:nowrap}
+  @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(1.15)}}
+  @keyframes land{0%{transform:scale(1.18,.78)}60%{transform:scale(.96,1.06)}100%{transform:scale(1)}}
+  @keyframes mergePop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+  @keyframes tileFlash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
+  .tile.land{animation:land .28s ease-out}
+  .tile.mergePop{animation:mergePop .25s ease-out}
+  .tile.flash{animation:tileFlash .18s ease-out}
   .cell.hot{outline:3px solid #ffd23f;animation:pulse 1s infinite}
   @keyframes pulse{0%,100%{outline-color:#ffd23f}50%{outline-color:#fff}}
   .cell.ghost{background:rgba(194,87,27,.18)}
@@ -72,7 +88,7 @@
   .shelf .it.miss{opacity:.5}
   .board-list{margin:8px 0;font-size:14px;line-height:1.9}
   .closeBtn{margin-top:12px;width:100%;background:#c2571b;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;padding:11px;cursor:pointer}
-  #nextRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+  #nextRow{display:flex;align-items:center;gap:10px;margin-top:6px}
   #nextTile{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;flex:none}
   #nextTxt{font-size:14px;color:#8a6a45}
 </style>
@@ -112,16 +128,18 @@
       <div class="box"><div class="l">步数</div><div class="v" id="movesVal">0</div></div>
     </div>
     <div id="orderCard">本关订单：—</div>
+    <div id="goalProg"></div>
     <div id="famRow">
       <span class="lab">配方：</span>
       <button class="famBtn on" id="famZ" type="button">蒸</button>
       <button class="famBtn" id="famJ" type="button">煎</button>
     </div>
     <div id="nextRow"><div id="nextTile">1</div><div id="nextTxt">点一列，方块掉下去；相同连在一起就合成升级。</div></div>
-    <div id="boardWrap"><div id="board"></div></div>
+    <div id="boardWrap"><div id="board"></div><div id="fx"></div></div>
     <div id="toast"></div>
     <div class="btnRow">
       <button class="act sec" id="homeBtn" type="button">🗺️ 选关</button>
+      <button class="act sec" id="undoBtn" type="button">↩ 撤销</button>
       <button class="act sec" id="restartBtn" type="button">重开</button>
     </div>
     <div class="miniRow">
@@ -220,17 +238,19 @@ function totalStars(){ var s=0; for(var k in save.stars) s+=save.stars[k]; retur
 function bonusSteps(){ var n=0; SETS.forEach(function(st){ if(st.tiers.every(function(t){return !!save.collected[t];})) n++; }); return Math.min(3,n); }
 
 /* ============ 音效 ============ */
-var actx=null;
+var actx=null, sndVar=0;
 function ensureAudio(){ if(!actx){ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;} } if(actx&&actx.state==='suspended') actx.resume(); }
-function beep(f,dur,type,vol,when){ if(save.muted||!actx) return; try{ var t=actx.currentTime+(when||0),o=actx.createOscillator(),g=actx.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.02);}catch(e){} }
-function sndDrop(){ beep(220,.08,'triangle',.07); }
-function sndMerge(v,chain){ var b=440+(v-1)*60+(chain-1)*80; beep(b,.14,'sine',.12); beep(b*1.5,.16,'sine',.07,.05); }
+function beep(f,dur,type,vol,when,det){ if(save.muted||!actx) return; try{ var t=actx.currentTime+(when||0),o=actx.createOscillator(),g=actx.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(det) o.detune.setValueAtTime(det,t); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.02);}catch(e){} }
+function detune(){ return (Math.random()*2-1)*80; } /* 同一音效随机变调 ±5%，不单调 */
+function sndDrop(){ var v=sndVar++%2; beep(v?220:196,.08,v?'triangle':'sine',.07,0,detune()); }
+function sndMerge(v,chain){ var b=440+(v-1)*60+(chain-1)*80, big=v>=4||chain>=2; var vol=big?0.14:0.09; beep(b,.14,'sine',vol,0,detune()); beep(b*1.5,.16,'sine',vol*.6,.05,detune()); if(big) beep(b*2,.1,'triangle',vol*.5,.02,detune()); }
 function sndBox(){ beep(660,.12,'sine',.1); beep(880,.18,'sine',.1,.08); }
 
 /* ============ 对局状态 ============ */
 var grid,score,movesLeft,merges,over,locked,nextVal,family,levelInfo,isDaily,startTime,seededRand;
 var orderDone,orderGot,goalHi,goalLo,goalDone,luckyCell,boxesThisGame,firstMergeDone,dropCount;
 var hoverCol=-1;
+var hist=[],pendingCols=[],justDroppedId=null,lastMerge=null,mergeFlash=false,shownScore=0,scoreAnim=null;
 function emptyGrid(){ var g=[]; for(var r=0;r<ROWS;r++) g.push([null,null,null,null,null]); return g; }
 function countEmpty(){ var n=0; for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(!grid[r][c]) n++; return n; }
 function lowestEmptyRow(col){ for(var r=ROWS-1;r>=0;r--) if(!grid[r][col]) return r; return -1; }
@@ -278,7 +298,7 @@ function maybeBox(){
   persist();
 }
 function resolveMerges(){
-  var chain=0;
+  var chain=0, fx=null;
   while(true){
     var group=findAnyMergeGroup(); if(!group) break;
     chain++;
@@ -306,7 +326,9 @@ function resolveMerges(){
     var target=group[0];
     for(var i=1;i<group.length;i++) if(group[i][0]>target[0]) target=group[i];
     for(var j=0;j<group.length;j++) grid[group[j][0]][group[j][1]]=null;
-    grid[target[0]][target[1]]={v:newVal,f:f,id:Date.now()+Math.random(),lucky:false};
+    var ntile={v:newVal,f:f,id:Date.now()+Math.random(),lucky:false};
+    grid[target[0]][target[1]]=ntile;
+    if(!fx||gained>fx.gained) fx={r:target[0],c:target[1],id:ntile.id,gained:gained,newVal:newVal,chain:chain};
     logEvent('merge',{value:newVal,family:f,chain:chain,score_after:score});
     sndMerge(newVal,chain);
     applyGravity();
@@ -314,7 +336,40 @@ function resolveMerges(){
     if(chain>50) break;
   }
   if(chain>0&&!firstMergeDone){ firstMergeDone=true; toast('合上了！继续凑一样的。'); }
+  var big=false;
+  if(fx){
+    big=fx.newVal>=4||fx.chain>=2;
+    var fr=fx.r, fc=fx.c;
+    for(var rr=0;rr<ROWS;rr++) for(var cc=0;cc<COLS;cc++){ var tt=grid[rr][cc]; if(tt&&tt.id===fx.id){ fr=rr; fc=cc; } }
+    lastMerge={r:fr,c:fc}; mergeFlash=true;
+    setTimeout(function(){ mergeFlash=false; },300);
+  }
   render();
+  if(fx) spawnMergeFx(fx,fr,fc,big);
+  return big;
+}
+/* 合并特效：粒子爆 + 分数飘字（按合成大小分级） */
+function spawnMergeFx(fx,r,c,big){
+  var cellEl=boardEl.children[r*COLS+c];
+  if(!cellEl) return;
+  var fxEl=document.getElementById('fx');
+  var cx=cellEl.offsetLeft+cellEl.offsetWidth/2, cy=cellEl.offsetTop+cellEl.offsetHeight/2;
+  var n=big?16:(fx.newVal>=3?10:6);
+  var colors=['#e8a33d','#c2571b','#ffd23f','#fff3df','#e07b2e'];
+  for(var i=0;i<n;i++){
+    var s=document.createElement('span'); s.className='pt';
+    var ang=Math.random()*Math.PI*2, dist=24+Math.random()*(big?44:26);
+    s.style.left=cx+'px'; s.style.top=cy+'px';
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    s.style.setProperty('--dy',Math.sin(ang)*dist+'px');
+    s.style.background=colors[i%colors.length];
+    fxEl.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); },550); })(s);
+  }
+  var fs=document.createElement('span'); fs.className='floatScore';
+  fs.style.left=cx+'px'; fs.style.top=(cy-6)+'px'; fs.textContent='+'+fx.gained;
+  fxEl.appendChild(fs);
+  setTimeout(function(){ fs.remove(); },850);
 }
 function checkEnd(){
   if(goalDone){ endLevel(); return true; }
@@ -384,17 +439,18 @@ function startLevel(n,opts){
     levelInfo=levelDef(n);
   }
   grid=emptyGrid(); score=0; merges=0; over=false; locked=false; dropCount=0;
+  hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; shownScore=0; cellKeys=[];
   orderDone=false; orderGot=0; goalHi=0; goalLo=0; goalDone=false; boxesThisGame=0; firstMergeDone=false;
   family='z';
   movesLeft=levelInfo.moves+(isDaily?0:bonusSteps());
   startTime=Date.now();
-  /* 幸运砖：本关随机藏一格（看不见），合到它 +50 分 */
-  luckyCell={r:Math.floor(Math.random()*ROWS),c:Math.floor(Math.random()*COLS)};
-  /* 第 1 关：底下先摆两块一样的，保证第一次掉落就能合（5 秒内第一次合成，零文字教程） */
-  if(!isDaily&&n===1){
-    grid[ROWS-1][1]={v:1,f:'z',id:1,lucky:false};
-    grid[ROWS-1][2]={v:1,f:'z',id:2,lucky:false};
-  }
+  /* 开局多铺几个方块，别让棋盘空着：底两行 9 块，含一对能直接合的 1 号蒸 */
+  var starter=[[5,0,1,'z'],[5,1,1,'z'],[5,2,2,'j'],[5,3,1,'j'],[5,4,2,'z'],[4,0,2,'z'],[4,1,1,'j'],[4,2,1,'z'],[4,3,2,'j']];
+  starter.forEach(function(s){ grid[s[0]][s[1]]={v:s[2],f:s[3],id:'st'+s[0]+s[1],lucky:false}; });
+  /* 幸运砖：本关随机藏一格空位（看不见），合到它 +50 分 */
+  var empties=[];
+  for(var er=0;er<ROWS;er++) for(var ec=0;ec<COLS;ec++) if(!grid[er][ec]) empties.push({r:er,c:ec});
+  luckyCell=empties.length?empties[Math.floor(rng()*empties.length)]:null;
   nextVal=pickNext();
   document.getElementById('lvLabel').textContent=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
   var goalImgs=(levelInfo.goal.tierHi===5)?'<div class="goalImgs"><div class="goalImg"><img src="assets/ramen-steamed.png" alt="蒸拉面"><span>蒸拉面</span></div><div class="goalImg"><img src="assets/ramen-fried.png" alt="煎拉面"><span>煎拉面</span></div></div>':'';
@@ -403,26 +459,58 @@ function startLevel(n,opts){
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:'both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo,moves:movesLeft,bonus_steps:bonusSteps()});
   showView('gameView'); render(); toast('');
 }
+function snap(){
+  return {grid:grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});}),
+    score:score,movesLeft:movesLeft,merges:merges,orderGot:orderGot,orderDone:orderDone,
+    goalHi:goalHi,goalLo:goalLo,goalDone:goalDone,nextVal:nextVal,family:family,
+    dropCount:dropCount,boxesThisGame:boxesThisGame,firstMergeDone:firstMergeDone,
+    luckyCell:luckyCell?{r:luckyCell.r,c:luckyCell.c}:null};
+}
+function restore(s){
+  grid=s.grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky}:null;});});
+  score=s.score; movesLeft=s.movesLeft; merges=s.merges; orderGot=s.orderGot; orderDone=s.orderDone;
+  goalHi=s.goalHi; goalLo=s.goalLo; goalDone=s.goalDone; nextVal=s.nextVal; family=s.family;
+  dropCount=s.dropCount; boxesThisGame=s.boxesThisGame; firstMergeDone=s.firstMergeDone;
+  luckyCell=s.luckyCell?{r:s.luckyCell.r,c:s.luckyCell.c}:null;
+}
+function undo(){
+  if(over||locked||!hist.length) return;
+  pendingCols=[];
+  restore(hist.pop());
+  toast('已撤销一步');
+  logEvent('undo',{moves_left:movesLeft,score:score});
+  render();
+}
 function drop(col){
-  if(over||locked) return;
+  if(over) return;
+  if(locked){ if(pendingCols.length<5) pendingCols.push(col); return; } /* 连点排队：先进先出，不丢步 */
   ensureAudio();
   var row=lowestEmptyRow(col);
   if(row<0){ toast('这列满了，换一列。'); return; }
   locked=true;
+  hist.push(snap()); if(hist.length>50) hist.shift();
   var val=nextVal, lucky=(luckyCell&&luckyCell.r===row&&luckyCell.c===col);
-  grid[row][col]={v:val,f:family,id:Date.now()+Math.random(),lucky:lucky};
+  var tile={v:val,f:family,id:Date.now()+Math.random(),lucky:lucky};
+  grid[row][col]=tile;
   if(lucky) luckyCell=null;
   movesLeft--; dropCount++;
+  justDroppedId=tile.id;
+  setTimeout(function(){ if(justDroppedId===tile.id) justDroppedId=null; },350);
   sndDrop();
+  render(); /* 落子立刻上屏，不等结算 */
   logEvent('move',{col:col,tile:val,family:family,moves_left:movesLeft});
   setTimeout(function(){
-    resolveMerges();
-    if(!over){
-      nextVal=pickNext(); render();
-      locked=false;
-      checkEnd();
-    }
-  },120);
+    var big=resolveMerges();
+    var finish=function(){
+      if(!over){
+        nextVal=pickNext(); render();
+        locked=false;
+        checkEnd();
+        if(pendingCols.length){ drop(pendingCols.shift()); }
+      } else { locked=false; }
+    };
+    if(big) setTimeout(finish,90); else finish(); /* 大合成定格 90ms */
+  },90);
 }
 function setFamily(f){
   family=f;
@@ -439,6 +527,25 @@ var boardEl=document.getElementById('board');
     boardEl.appendChild(d);
   }
 })();
+var cellKeys=[];
+function maxTierOf(fam){
+  var m=0;
+  for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){ var t=grid[r][c]; if(t&&t.f===fam&&t.v>m) m=t.v; }
+  return m;
+}
+function updateScore(){
+  var el=document.getElementById('scoreVal');
+  if(shownScore===score){ el.textContent=score; return; }
+  if(scoreAnim) cancelAnimationFrame(scoreAnim);
+  var from=shownScore, t0=performance.now();
+  var step=function(t){
+    var p=Math.min(1,(t-t0)/300);
+    var v=Math.round(from+(score-from)*(1-Math.pow(1-p,3)));
+    el.textContent=v;
+    if(p<1) scoreAnim=requestAnimationFrame(step); else { shownScore=score; scoreAnim=null; }
+  };
+  scoreAnim=requestAnimationFrame(step);
+}
 function render(){
   var st=totalStars(), tier=shopTier(st);
   ['','2'].forEach(function(s){
@@ -449,9 +556,17 @@ function render(){
   if(sl2) sl2.textContent='🔥 连签 '+save.streak+' 天';
   var db2=document.getElementById('dailyBtn2');
   if(db2) db2.textContent=save.dailyDone[todayStr()]?'📅 每日谜题 ✓':'📅 每日谜题';
-  document.getElementById('scoreVal').textContent=score;
+  updateScore();
   document.getElementById('targetVal').textContent=levelInfo?goalText():'—';
   document.getElementById('movesVal').textContent=movesLeft;
+  var gp=document.getElementById('goalProg');
+  if(gp&&levelInfo){
+    var mz=maxTierOf('z'), mj=maxTierOf('j');
+    var hz=goalHi>=levelInfo.goal.countHi, hj=goalLo>=levelInfo.goal.countLo;
+    gp.textContent='蒸：最高 '+(mz||'无')+' 号'+(mz>=5?' ✓':mz?'（差 '+(5-mz)+' 级到 5 号）':'')+(hz?' ✓':'')+' · 煎：最高 '+(mj||'无')+' 号'+(mj>=5?' ✓':mj?'（差 '+(5-mj)+' 级到 5 号）':'')+(hj?' ✓':'');
+  }
+  var ub=document.getElementById('undoBtn');
+  if(ub) ub.style.opacity=(hist.length&&!over)?1:.45;
   var nt=document.getElementById('nextTile');
   if(nextVal<=5){
     nt.textContent='';
@@ -467,19 +582,26 @@ function render(){
   var cells=boardEl.children;
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
     var cell=cells[r*COLS+c], t=grid[r][c];
-    cell.className='cell';
-    if(hoverCol===c&&!over) cell.classList.add('hot');
-    if(!t){ cell.innerHTML=''; continue; }
-    if(t.v<=5){
-      cell.innerHTML='<div class="tile art" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span></div>';
-    } else {
-      cell.innerHTML='<div class="tile" style="background:'+TIERS[t.v-1].c+'"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="e">'+TIERS[t.v-1].e+'</span><span class="n">'+TIERS[t.v-1].n+'</span></div>';
+    var hot=(hoverCol===c&&!over), ghost=false;
+    if(hoverCol>=0&&!over){
+      var lr=lowestEmptyRow(hoverCol);
+      if(lr===r&&hoverCol===c) ghost=true;
     }
-  }
-  /* 幽灵预览：下一块落在哪 */
-  if(hoverCol>=0&&!over){
-    var lr=lowestEmptyRow(hoverCol);
-    if(lr>=0) cells[lr*COLS+hoverCol].classList.add('ghost');
+    cell.className='cell'+(hot?' hot':'')+(ghost?' ghost':'');
+    var idx=r*COLS+c;
+    var key=(t?t.id+'|'+t.v+'|'+t.f:'-')+(t&&t.id===justDroppedId?'/land':'')+(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c?'/pop':'');
+    if(cellKeys[idx]!==key){
+      cellKeys[idx]=key;
+      if(!t){ cell.innerHTML=''; continue; }
+      var extra='';
+      if(t.id===justDroppedId) extra+=' land';
+      if(lastMerge&&mergeFlash&&lastMerge.r===r&&lastMerge.c===c) extra+=' mergePop flash';
+      if(t.v<=5){
+        cell.innerHTML='<div class="tile art'+extra+'" style="background-image:url(assets/tiles-'+(t.f==='z'?'steamed':'fried')+'.png);background-position-x:'+((t.v-1)*25)+'%"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span></div>';
+      } else {
+        cell.innerHTML='<div class="tile'+extra+'" style="background:'+TIERS[t.v-1].c+'"><span class="f">'+(t.f==='z'?'蒸':'煎')+'</span><span class="e">'+TIERS[t.v-1].e+'</span><span class="n">'+TIERS[t.v-1].n+'</span></div>';
+      }
+    }
   }
 }
 function renderHome(){
@@ -540,14 +662,17 @@ function submitScore(){
 function showView(id){
   document.getElementById('homeView').classList.toggle('show',id==='homeView');
   document.getElementById('gameView').classList.toggle('show',id==='gameView');
+  document.getElementById('app').classList.toggle('inGame',id==='gameView');
 }
 function showPanel(id){ document.getElementById(id).classList.add('show'); }
 function hidePanel(id){ document.getElementById(id).classList.remove('show'); }
-boardEl.addEventListener('click',function(e){
+boardEl.addEventListener('pointerdown',function(e){
+  e.preventDefault();
   var cell=e.target.closest('.cell'); if(!cell) return;
   var i=+cell.dataset.i, col=i%COLS;
   drop(col);
 });
+boardEl.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 boardEl.addEventListener('mousemove',function(e){
   var cell=e.target.closest('.cell'); if(!cell) return;
   hoverCol=(+cell.dataset.i)%COLS; render();
@@ -560,6 +685,7 @@ document.addEventListener('keydown',function(e){
 });
 document.getElementById('famZ').addEventListener('click',function(){ setFamily('z'); });
 document.getElementById('famJ').addEventListener('click',function(){ setFamily('j'); });
+document.getElementById('undoBtn').addEventListener('click',function(){ undo(); });
 document.getElementById('restartBtn').addEventListener('click',function(){
   logEvent('restart',{level:isDaily?0:levelInfo.level});
   startLevel(isDaily?0:levelInfo.level,{daily:isDaily});
@@ -600,6 +726,7 @@ window.MERGE_SHOP_TEST={
       collected:save.collected,boxes:save.boxes,boxesSinceRare:save.boxesSinceRare,streak:save.streak};
   },
   drop:function(col){ drop(col); },
+  undo:function(){ undo(); },
   startLevel:function(n,opts){ startLevel(n,opts||{}); },
   levelDef:levelDef,
   /* 贪心：选能马上合成的列，否则选空格最多的列 */
