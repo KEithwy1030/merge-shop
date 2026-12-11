@@ -91,10 +91,10 @@
   .tile.art{background-color:#f3e3c2;background-size:500% 100%;background-repeat:no-repeat;box-shadow:none}
   .tile .e{font-size:26px;line-height:1}
   .tile .n{font-size:11px;line-height:1.2;margin-top:1px}
-  .tile .f{position:absolute;top:2px;right:5px;font-size:10px;background:rgba(0,0,0,.3);border-radius:6px;padding:0 3px}
-  .tnum{position:absolute;left:5px;bottom:2px;font-size:20px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 5px rgba(0,0,0,.6);line-height:1;pointer-events:none}
+  .tile .f{position:absolute;top:3px;right:4px;font-size:13px;background:rgba(0,0,0,.34);border-radius:7px;padding:1px 4px;line-height:1.25}
+  .tnum{position:absolute;left:6px;bottom:3px;font-size:24px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 5px rgba(0,0,0,.6);line-height:1;pointer-events:none}
   /* 只放大“下一块”预览里的角标，棋盘上的块面数字不动 */
-  #nextTile .tnum{left:4px;bottom:1px;font-size:26px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
+  #nextTile .tnum{left:5px;bottom:2px;font-size:32px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
   #orderProg{font-weight:700;color:#c2571b;margin-top:2px}
   #resStarLine{font-size:15px;font-weight:700;color:#c2571b;text-align:center;margin:2px 0 4px}
   #resOrderLine{font-size:15px;font-weight:700;color:#c2571b;text-align:center;margin:2px 0 4px}
@@ -128,14 +128,14 @@
   .board-list{margin:8px 0;font-size:14px;line-height:1.9}
   .closeBtn{margin-top:12px;width:100%;background:#c2571b;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;padding:11px;cursor:pointer}
   #nextRow{display:flex;align-items:center;gap:10px;margin-top:6px}
-  #nextTile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;flex:none;position:relative}
-  #nextTile2{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex:none;position:relative;opacity:.92}
-  #nextTile2 .tnum{left:3px;bottom:1px;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
-  /* 下一块/再下个预览里的配方标签：两处同一个“蒸/煎”字章，放大到一眼看清 */
-  #nextTile .f,#nextTile2 .f{position:absolute;font-weight:800;color:#fff;background:rgba(194,87,27,.92);border-radius:7px;padding:0 4px;line-height:1.4}
-  #nextTile .f{top:1px;right:3px;font-size:13px}
-  #nextTile2 .f{top:0;right:2px;font-size:11px}
-  .nextLab{font-size:12px;color:#8a6a45;flex:none}
+  #nextTile{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;flex:none;position:relative}
+  #nextTile2{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;flex:none;position:relative;opacity:.95}
+  #nextTile2 .tnum{left:4px;bottom:2px;font-size:25px;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.7)}
+  /* 当前块/再下个预览里的配方标签：两处同一个“蒸/煎”字章，放大到一眼看清 */
+  #nextTile .f,#nextTile2 .f{position:absolute;font-weight:800;color:#fff;background:rgba(194,87,27,.94);border-radius:7px;padding:1px 5px;line-height:1.3}
+  #nextTile .f{top:2px;right:3px;font-size:16px}
+  #nextTile2 .f{top:1px;right:2px;font-size:14px}
+  .nextLab{font-size:13px;color:#8a6a45;flex:none;font-weight:700}
 /* 第一阶段：锁定格 / 障碍块 / 装饰 / 商店 */
 .cell.locked{background:#e3cba0;cursor:not-allowed}
 .tile.obsTile{background:#8a6a45;color:#fff;font-size:22px}
@@ -149,13 +149,13 @@
 /* ===== 第二阶段：首屏 + 视觉刺激 P0/P1 + 闲置提示新定义 ===== */
 #gameView #shopBar{display:none}
 #gameView .miniRow{display:none}
-#goalLine{background:#fff3df;border:1px solid #d9b98a;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;text-align:center;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goalLine{background:#fff3df;border:1px solid #d9b98a;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;text-align:center;margin-top:8px;white-space:normal;overflow:visible;line-height:1.35}
 #goalLine.oneAway{animation:oneAwayPulse 1s infinite;color:#c2571b;border-color:#e8a33d}
 @keyframes oneAwayPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,0)}50%{box-shadow:0 0 12px 4px rgba(255,210,63,.9)}}
 #famNextRow{display:flex;gap:8px;margin-top:8px;align-items:center}
 #famNextRow .lab{font-size:14px;color:#8a6a45}
 #famNextRow .famBtn{flex:0 0 52px;padding:8px 0}
-#famNextRow #nextTile{margin-left:auto}
+#famNextRow .currentLab{margin-left:auto}
 /* 震动：轻震 2-3px/150ms，重震 4px/300ms */
 @keyframes shakeLight{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
 @keyframes shakeHeavy{0%,100%{transform:translate(0,0)}20%{transform:translate(4px,-2px)}40%{transform:translate(-4px,2px)}60%{transform:translate(3px,2px)}80%{transform:translate(-3px,-2px)}}
@@ -167,7 +167,7 @@
 #boardWrap.sink #board{animation:boardSink .28s ease-out}
 @keyframes boardSink{0%{transform:translateY(0)}30%{transform:translateY(3px)}100%{transform:translateY(0)}}
 /* 连锁喊话：底部滑入大字 */
-.chainCall{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-weight:800;font-size:30px;pointer-events:none;animation:callIn 1.2s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 14px rgba(255,210,63,.8);white-space:nowrap;z-index:6}
+.chainCall{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);font-weight:800;font-size:30px;pointer-events:none;animation:callIn 1.2s ease-out forwards;text-shadow:0 2px 0 #fff,0 0 14px rgba(255,210,63,.8);white-space:nowrap;z-index:6}
 @keyframes callIn{0%{opacity:0;transform:translate(-50%,24px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}35%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px) scale(1)}}
 /* 粒子升级：四角星 / 方块 / 第二波慢速大粒子（带重力下坠） */
 .pt.star{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);border-radius:0}
@@ -226,14 +226,14 @@
     </div>
     <div id="goalLine"></div>
     <div class="hud">
-      <div class="box"><div class="l" id="lvLabel">第 1 关</div><div class="v" id="scoreVal">0</div></div>
+      <div class="box"><div class="l">分数</div><div class="v" id="scoreVal">0</div></div>
       <div class="box"><div class="l">步数</div><div class="v" id="movesVal">0</div></div>
     </div>
     <div id="famNextRow">
       <span class="lab">配方：</span>
       <button class="famBtn on" id="famZ" type="button">蒸</button>
       <button class="famBtn" id="famJ" type="button">煎</button>
-      <div id="nextTile">1</div><span class="nextLab">再下个</span><div id="nextTile2"></div>
+      <span class="nextLab currentLab">当前</span><div id="nextTile">1</div><span class="nextLab">再下个</span><div id="nextTile2"></div>
     </div>
     <div id="boardWrap"><div id="board"></div><div id="fx"></div><div id="whiteFlash"></div></div>
     <div id="toast"></div>
@@ -290,7 +290,7 @@
 </div></div>
 <div class="panel" id="shopPanel"><div class="card">
   <h2>🛒 商店</h2>
-  <p>金币：<b id="shopCoins">0</b> · 每局结算按得分 10:1 换金币（100 分 = 10 金币）。</p>
+  <p>金币：<b id="shopCoins">0</b> · 每局结算胜利按得分 10:1 换金币（100 分 = 10 金币），失败减半按 20:1。</p>
   <p id="shopPending" style="font-size:13px;color:#8a6a45"></p>
   <div class="shopRow"><span>+5 步（下一关）</span><button id="buySteps" type="button">50 金币</button></div>
   <div class="shopRow"><span>+3 次撤销（下一关）</span><button id="buyUndos" type="button">30 金币</button></div>
@@ -456,6 +456,11 @@ function sndButton(){ sfx('button'); }
 
 /* ============ 对局状态 ============ */
 var grid,score,movesLeft,merges,over,locked,nextVal,nextVal2,family,levelInfo,isDaily,startTime,seededRand;
+var openingQueue=[];
+/* 结算用时只算真正在玩的时间：页面切走立刻停表；连续 10 秒没操作后，
+   超出的闲置时间不算（前 10 秒思考时间照算）。 */
+var playMs=0,playSince=null,lastActivityAt=0,idlePauseTimer=null,boxBannerTimer=null;
+var IDLE_PAUSE_MS=10000;
 var undoLeft=3,lockedCells=[],orderDeadline=0,orderTimer=null,orderBonus=100,lastDropTime=0,idleTimer=null;
 var lastResult=null;
 var endSeq=0; /* 过关面板延迟弹出的序号：重开新局或回选关，旧回调就作废 */
@@ -473,11 +478,88 @@ function canDropAny(){ for(var c=0;c<COLS;c++) if(lowestEmptyRow(c)>=0) return t
 function rng(){ return seededRand?seededRand():Math.random(); }
 function hashStr(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function activeDurationMs(){ return playMs+(playSince?Math.max(0,Date.now()-playSince):0); }
+function pausePlayClock(at){
+  if(playSince){ playMs+=Math.max(0,(at||Date.now())-playSince); playSince=null; }
+  if(idlePauseTimer){ clearTimeout(idlePauseTimer); idlePauseTimer=null; }
+}
+function scheduleIdlePause(){
+  if(idlePauseTimer) clearTimeout(idlePauseTimer);
+  idlePauseTimer=setTimeout(function(){
+    idlePauseTimer=null;
+    if(!over&&playSince&&Date.now()-lastActivityAt>=IDLE_PAUSE_MS) pausePlayClock(lastActivityAt+IDLE_PAUSE_MS);
+  },IDLE_PAUSE_MS);
+}
+function resumePlayClock(){
+  var gv=document.getElementById('gameView');
+  if(over||document.hidden||!gv||!gv.classList.contains('show')) return;
+  if(!playSince){ playSince=Date.now(); lastActivityAt=playSince; }
+  scheduleIdlePause();
+}
+function markActivity(){
+  lastActivityAt=Date.now();
+  var gv=document.getElementById('gameView');
+  if(over||document.hidden||!gv||!gv.classList.contains('show')) return;
+  if(!playSince) playSince=lastActivityAt;
+  scheduleIdlePause();
+}
+function shuffledCopy(arr,rand){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(rand()*(i+1)),t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+/* 每关按关号种子生成开局：占用格、块数、1/2 号总数和蒸/煎总数都不变，
+   只换摆法；回溯保证正交相邻没有同号同配方对子。底行第 2 列固定蒸 1，
+   当前块也是蒸 1，第一落仍能立刻合；它左右不放蒸 2，合完不被迫连锁。 */
+function makeStarter(rand){
+  var pos=[[5,0],[5,1],[5,2],[5,3],[5,4],[4,0],[4,2],[4,3],[4,4],[3,0],[3,2],[3,4]];
+  var steamed2=Math.floor(rand()*3); /* 0-2 块蒸 2，其余配比随之调整，总数不变 */
+  var cats=[
+    {v:1,f:'z',n:5-steamed2},{v:2,f:'z',n:steamed2},
+    {v:1,f:'j',n:2+steamed2},{v:2,f:'j',n:5-steamed2}];
+  var placed={};
+  placed['5,1']={v:1,f:'z'}; cats[0].n--;
+  var rest=shuffledCopy(pos.filter(function(p){ return !(p[0]===5&&p[1]===1); }),rand);
+  function canPlace(p,cat){
+    var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(var i=0;i<dirs.length;i++){
+      var q=placed[(p[0]+dirs[i][0])+','+(p[1]+dirs[i][1])];
+      if(q&&q.v===cat.v&&q.f===cat.f) return false;
+    }
+    if(cat.v===2&&cat.f==='z'&&p[0]===5&&(p[1]===0||p[1]===2)) return false;
+    return true;
+  }
+  function bt(i){
+    if(i>=rest.length) return true;
+    var opts=shuffledCopy(cats.filter(function(c){ return c.n>0; }),rand);
+    for(var k=0;k<opts.length;k++){
+      var cat=opts[k],p=rest[i];
+      if(!canPlace(p,cat)) continue;
+      cat.n--; placed[p[0]+','+p[1]]={v:cat.v,f:cat.f};
+      if(bt(i+1)) return true;
+      delete placed[p[0]+','+p[1]]; cat.n++;
+    }
+    return false;
+  }
+  if(!bt(0)){
+    return [[5,0,1,'j'],[5,1,1,'z'],[5,2,1,'j'],[5,3,2,'j'],[5,4,1,'z'],
+      [4,0,2,'j'],[4,2,2,'j'],[4,3,1,'z'],[4,4,2,'j'],
+      [3,0,1,'z'],[3,2,1,'j'],[3,4,1,'z']];
+  }
+  return pos.map(function(p){ var t=placed[p[0]+','+p[1]]; return [p[0],p[1],t.v,t.f]; });
+}
+/* 前 8 手出块也按关号种子生成：第一手固定 1，后面仍只出低档块，
+   不同关开局顺序不同；8 手后回到原来的按分数出块规则。 */
+function makeOpeningQueue(rand){
+  var pools=[[1],[1,1,2],[1,2,2],[1,2,3],[1,2,3],[1,2,3,3],[1,2,3,4],[1,2,3,4]];
+  return pools.map(function(pool){ return pool[Math.floor(rand()*pool.length)]; });
+}
 
 /* 出下一块：前几手固定 1，保证 5 秒内第一次合成；之后按分数加权 */
 function pickNext(dc){
   /* dc 缺省 = 当前 dropCount；传 dc+1 可提前算“再下一块”，不打乱出块顺序 */
   if(dc===undefined) dc=dropCount;
+  if(dc<openingQueue.length) return openingQueue[dc];
   if(dc===0||dc===1) return 1;
   if(dc===2) return 2;
   var pool=score<50?[1,2]:score<200?[1,2,3]:[1,2,3,4];
@@ -530,7 +612,12 @@ function maybeBox(){
      改成棋盘下方小横幅（不挡棋盘，点一下收起）；奖励本身（分数/步数/上盘块）
      已在上面发了，这里只晚说一声，不再弹窗。 */
   var bb=document.getElementById('boxBanner');
-  if(bb){ bb.innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+msg+' <span style="opacity:.55">×</span>'; bb.style.display='block'; }
+  if(bb){
+    bb.innerHTML='<img class="boxImg" src="assets/mystery-box.png"> '+msg+'（已自动领取） <span style="opacity:.55">×</span>';
+    bb.style.display='block';
+    if(boxBannerTimer) clearTimeout(boxBannerTimer);
+    boxBannerTimer=setTimeout(function(){ bb.style.display='none'; boxBannerTimer=null; },4500);
+  }
   sndBox();
   logEvent('box_open',{kind:kind,reward:reward,boxes_total:save.boxes});
   persist();
@@ -802,8 +889,9 @@ function celebrateWin(stars){
   }
 }
 function endLevel(){
+  pausePlayClock();
   over=true; locked=true;
-  var dur=Math.round((Date.now()-startTime)/1000);
+  var dur=Math.round(activeDurationMs()/1000);
   var won=goalDone, stars=won?starsFor():0;
   var prevStars=isDaily?0:(save.stars[levelInfo.level]||0); /* 更新前取值：算本局涨了几颗星 */
   if(won&&isWeekend()) stars*=2; /* 周末双倍星星 */
@@ -814,8 +902,8 @@ function endLevel(){
   if(!won&&!isDaily&&(save.stars[levelInfo.level]||0)>0){
     save.stars[levelInfo.level]--; starDeducted=true;
   }
-  /* 金币：每局结算按得分 10:1 换（100 分 = 10 金币），输赢都有 */
-  var coinsEarned=Math.floor(score/10);
+  /* 金币：胜利按得分 10:1 换（100 分 = 10 金币）；失败减半，按 20:1。 */
+  var coinsEarned=won?Math.floor(score/10):Math.floor(score/20);
   save.coins=(save.coins||0)+coinsEarned;
   persist();
   lastResult={level:isDaily?0:levelInfo.level,score:score,stars:stars,won:won,daily:isDaily};
@@ -851,7 +939,7 @@ function endLevel(){
   var ol=document.getElementById('resOrderLine');
   if(orderDone){ ol.textContent='订单 +'+orderBonus+(orderBonus===200?'（限时翻倍）':''); ol.style.display='block'; }
   else ol.style.display='none';
-  document.getElementById('resText').textContent='得分 '+score+' · 用时 '+dur+' 秒 · 金币 +'+coinsEarned+'（得分 10:1）。'+fb+(won&&isWeekend()?' 🎉 周末双倍星星！':'');
+  document.getElementById('resText').textContent='得分 '+score+' · 用时 '+dur+' 秒 · 金币 +'+coinsEarned+(won?'（得分 10:1）':'（失败减半，得分 20:1）')+'。'+fb+(won&&isWeekend()?' 🎉 周末双倍星星！':'');
   var rs=document.getElementById('resStory');
   var storyTxt='';
   if(won){
@@ -890,12 +978,14 @@ function startLevel(n,opts){
     levelInfo=levelDef(n);
   }
   grid=emptyGrid(); score=0; merges=0; over=false; locked=false; dropCount=0;
+  pausePlayClock(); playMs=0; playSince=null; lastActivityAt=Date.now();
   hist=[]; pendingCols=[]; justDroppedId=null; lastMerge=null; mergeFlash=false; ringOn=false; lastDropMerged=false; shownScore=0; cellKeys=[];
   tapCol=-1; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
   if(orderTimer){ clearInterval(orderTimer); orderTimer=null; }
   if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
   document.getElementById('fx').innerHTML=''; /* 上一局的粒子飘字清掉，不带进新局 */
   var bb=document.getElementById('boxBanner'); if(bb) bb.style.display='none'; /* 上一局的盒子横幅清掉 */
+  if(boxBannerTimer){ clearTimeout(boxBannerTimer); boxBannerTimer=null; }
   orderDone=false; orderGot=0; goalHi=0; goalLo=0; goalDone=false; boxesThisGame=0; firstMergeDone=false;
   oneAwayShown=false; hintShownCol=-1; hintCol=-1;
   orderBonus=100; orderDeadline=0; lockedCells=[];
@@ -907,12 +997,12 @@ function startLevel(n,opts){
   movesLeft=levelInfo.moves+(isDaily?0:extraSteps())+pSteps;
   startTime=Date.now();
   lastDropTime=startTime;
-  /* 开局铺 12 块（底三行），正交相邻没有一对同号同配方——开局就是干净的 0 分、
-     订单 0/2。第一落：下一块是蒸 1，落第 2 列贴上底行蒸 1（[5,1]），立刻合出蒸 2；
-     新 2 号蒸四周没有 2 号蒸（[4,0]、[4,2] 都是煎 2），合完不连锁（+20 分、订单 1/2）。 */
-  var starter=[[5,0,1,'j'],[5,1,1,'z'],[5,2,1,'j'],[5,3,2,'j'],[5,4,1,'z'],
-    [4,0,2,'j'],[4,2,2,'j'],[4,3,1,'z'],[4,4,2,'j'],
-    [3,0,1,'z'],[3,2,1,'j'],[3,4,1,'z']];
+  /* 开局铺 12 块（底三行），按关号种子换摆法和前 8 手出块顺序；
+     正交相邻没有一对同号同配方，开局仍是干净的 0 分、订单 0/2。
+     第一落：当前块是蒸 1，落第 2 列贴上底行蒸 1，立刻合出蒸 2。 */
+  var openingRand=isDaily?seededRand:mulberry32(hashStr('merge-shop-opening-v2-level-'+n));
+  openingQueue=makeOpeningQueue(openingRand);
+  var starter=makeStarter(openingRand);
   starter.forEach(function(s){ grid[s[0]][s[1]]={v:s[2],f:s[3],id:'st'+s[0]+s[1],lucky:false}; });
   /* 11 关起锁定格：随机 2 格带锁（第 2 行及以上，保证上面有格子能合），锁住的格不能落子，
      在它正上方合一次解开 */
@@ -940,7 +1030,6 @@ function startLevel(n,opts){
     },500);
   }
   nextVal=pickNext(0); nextVal2=pickNext(1);
-  document.getElementById('lvLabel').textContent=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
   setFamily('z');
   logEvent(isDaily?'daily_start':'level_start',{level:isDaily?0:levelInfo.level,goal:levelInfo.goal.kind==='tiles'?('tiles '+levelInfo.goal.family+levelInfo.goal.tier+'x'+levelInfo.goal.count):('both '+levelInfo.goal.tierHi+'/'+levelInfo.goal.tierLo),moves:movesLeft,bonus_steps:extraSteps()});
   showView('gameView'); render();
@@ -948,6 +1037,7 @@ function startLevel(n,opts){
      留着这行是防以后改开局布局时又摆出对子。 */
   resolveMerges();
   toast('');
+  lastActivityAt=Date.now(); resumePlayClock();
 }
 function snap(){
   return {grid:grid.map(function(row){return row.map(function(t){return t?{v:t.v,f:t.f,id:t.id,lucky:t.lucky,hits:t.hits||0}:null;});}),
@@ -966,7 +1056,10 @@ function restore(s){
   lockedCells=(s.lockedCells||[]).map(function(l){return {r:l.r,c:l.c};});
 }
 function undo(){
-  if(over||locked||!hist.length||undoLeft<=0) return;
+  markActivity();
+  if(over||locked) return;
+  if(!hist.length){ toast('还没下过，不用撤销'); return; }
+  if(undoLeft<=0){ toast('撤销次数用完了'); return; }
   undoLeft--;
   pendingCols=[];
   tapCol=-1; ringOn=false; if(tapTimer){ clearTimeout(tapTimer); tapTimer=null; }
@@ -991,6 +1084,7 @@ function armIdle(){
 }
 function drop(col){
   if(over) return;
+  markActivity();
   if(idleTimer){ clearTimeout(idleTimer); idleTimer=null; }
   lastDropTime=Date.now(); hintShownCol=-1;
   /* 点按立刻亮整列，不等落子；满列也亮，点偏了马上看得见。
@@ -1042,6 +1136,7 @@ function drop(col){
 }
 function setFamily(f){
   family=f;
+  markActivity();
   document.getElementById('famZ').classList.toggle('on',f==='z');
   document.getElementById('famJ').classList.toggle('on',f==='j');
   render();
@@ -1159,7 +1254,8 @@ function render(){
   var gl=document.getElementById('goalLine');
   if(gl&&levelInfo){
     var lv=isDaily?'每日谜题':'第 '+levelInfo.level+' 关';
-    var ot=orderDone?('订单 ✅ +'+orderBonus):('订单 '+orderGot+'/'+levelInfo.order.count);
+    var orderName=(levelInfo.order.family==='z'?'蒸':'煎')+levelInfo.order.minTier+'号及以上';
+    var ot=orderDone?('订单：合出'+orderName+' ✅ +'+orderBonus):('订单：合出'+orderName+' '+orderGot+'/'+levelInfo.order.count);
     gl.textContent=lv+' · '+goalText()+' · '+ot;
     var oa=isOneAway();
     gl.classList.toggle('oneAway',oa);
@@ -1167,7 +1263,7 @@ function render(){
   }
   document.getElementById('movesVal').textContent=movesLeft;
   var ub=document.getElementById('undoBtn');
-  if(ub){ ub.textContent='↩ 撤销 '+undoLeft; ub.style.opacity=(hist.length&&!over&&undoLeft>0)?1:.45; }
+  if(ub){ ub.textContent='↩ 撤销 '+undoLeft; ub.style.opacity=1; ub.title=hist.length?'撤销上一步':'还没下过，不用撤销'; }
   paintNext(document.getElementById('nextTile'),nextVal);
   paintNext(document.getElementById('nextTile2'),nextVal2);
   var cells=boardEl.children;
@@ -1221,7 +1317,10 @@ function renderHome(){
     var unlocked=i===1||(save.stars[i-1]>0);
     b.className='lvBtn'+(unlocked?'':' locked');
     b.innerHTML=i+'<span class="st">'+'⭐'.repeat(save.stars[i]||0)+'</span>';
-    (function(n,ok){ b.addEventListener('click',function(){ if(ok) startLevel(n); }); })(i,unlocked);
+    (function(n,ok){ b.addEventListener('click',function(){
+      if(ok) startLevel(n);
+      else document.getElementById('tip').textContent='第 '+n+' 关还没解锁，先过上一关。';
+    }); })(i,unlocked);
     g.appendChild(b);
   }
   document.getElementById('dailyBtn').textContent=save.dailyDone[todayStr()]?'📅 每日谜题 ✓':'📅 每日谜题';
@@ -1325,6 +1424,7 @@ function showView(id){
   document.getElementById('homeView').classList.toggle('show',id==='homeView');
   document.getElementById('gameView').classList.toggle('show',id==='gameView');
   document.getElementById('app').classList.toggle('inGame',id==='gameView');
+  if(id==='gameView') resumePlayClock(); else pausePlayClock();
 }
 function showPanel(id){ document.getElementById(id).classList.add('show'); }
 function hidePanel(id){ document.getElementById(id).classList.remove('show'); }
@@ -1377,7 +1477,11 @@ document.getElementById('cardDl').addEventListener('click',function(){
 });
 document.getElementById('cardClose').addEventListener('click',function(){ hidePanel('cardPanel'); });
 document.getElementById('boxClose').addEventListener('click',function(){ hidePanel('boxPanel'); });
-document.getElementById('boxBanner').addEventListener('click',function(){ this.style.display='none'; });
+document.getElementById('boxBanner').addEventListener('click',function(){
+  this.style.display='none';
+  if(boxBannerTimer){ clearTimeout(boxBannerTimer); boxBannerTimer=null; }
+  toast('🎁 神秘盒奖励已自动领取');
+});
 document.getElementById('resRetry').addEventListener('click',function(){ hidePanel('resultPanel'); startLevel(isDaily?0:levelInfo.level,{daily:isDaily}); });
 document.getElementById('resHome').addEventListener('click',function(){ hidePanel('resultPanel'); renderHome(); showView('homeView'); });
 document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click',function(){ hidePanel(b.dataset.close); }); });
@@ -1388,8 +1492,18 @@ document.getElementById('muteBtn').addEventListener('click',function(){
   document.getElementById('muteBtn').textContent=save.muted?'🔇 已静音':'🔊 声音';
 });
 document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('button')) sndButton(); });
+document.addEventListener('pointerdown',function(){
+  if(document.getElementById('gameView').classList.contains('show')) markActivity();
+},true);
+document.addEventListener('keydown',function(){
+  if(document.getElementById('gameView').classList.contains('show')) markActivity();
+},true);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden) pausePlayClock(); else markActivity();
+});
 window.addEventListener('pagehide',function(){
-  logEvent('quit',{duration_sec:Math.round((Date.now()-(startTime||Date.now()))/1000)});
+  pausePlayClock();
+  logEvent('quit',{duration_sec:Math.round(activeDurationMs()/1000)});
 });
 document.getElementById('muteBtn').textContent=save.muted?'🔇 已静音':'🔊 声音';
 logEvent('session_start',{first_seen:save.lastDate});
@@ -1448,6 +1562,8 @@ window.MERGE_SHOP_TEST={
     var g=[]; for(var r=0;r<ROWS;r++) g.push(grid[r].map(function(t){return t?{v:t.v,f:t.f}:null;}));
     return {grid:g,score:score,movesLeft:movesLeft,merges:merges,over:over,won:goalDone,nextVal:nextVal,nextVal2:nextVal2,
       level:isDaily?0:levelInfo.level,goal:levelInfo?levelInfo.goal:null,goalHi:goalHi,goalLo:goalLo,
+      openingQueue:openingQueue.slice(),activeMs:Math.round(activeDurationMs()),
+      durationSec:Math.round(activeDurationMs()/1000),
       orderFamily:levelInfo?levelInfo.order.family:null,
       stars:totalStars(),bonusSteps:bonusSteps(),
       undoLeft:undoLeft,coins:save.coins||0,
